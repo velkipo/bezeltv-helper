@@ -1,0 +1,5 @@
+Primera versión 1.0.0 de BezelTV Helper:
+- Remapeo de botones del mando (keyCode/scanCode, pulsación corta/larga) y probador en vivo.
+- Asistente paso a paso para botones y reglas por ventana, incluyendo entradas físicas de TV.
+- Redirección de Inicio en Fire OS basado en Android con velo OLED #0E0F12 y volver a Inicio al encender.
+- Verificación mutua SHA-256 con BezelTV, autorreparación ADB opcional y Modo desarrollador (.txt).

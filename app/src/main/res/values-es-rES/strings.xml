@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Metadatos del Servicio de Accesibilidad mostrados en Ajustes de Android TV -->
+    <string name="accessibility_service_label">BezelTV Helper</string>
+    <string name="accessibility_service_description">Permite remapear botones físicos del mando, redirigir el botón Inicio en Fire OS y asistir la navegación de BezelTV en local sin acceso a internet.</string>
+
+    <!-- Cabecera y estado -->
+    <string name="helper_subtitle">Puente compañero para BezelTV</string>
+    <string name="status_service_active">Motor activo</string>
+    <string name="status_service_inactive">Motor desactivado</string>
+    <string name="status_accessibility_active">Accesibilidad activa</string>
+    <string name="status_accessibility_inactive">Accesibilidad inactiva</string>
+    <string name="status_bezeltv_verified">BezelTV verificado</string>
+    <string name="status_bezeltv_missing">BezelTV no instalado</string>
+    <string name="status_bezeltv_untrusted">Firma de BezelTV no válida</string>
+    <string name="warning_mismatch_title">Copia no oficial de BezelTV detectada</string>
+    <string name="warning_mismatch_body">La aplicación BezelTV instalada no coincide con el certificado oficial de velkipo_. Por tu seguridad, la configuración del mando y la integración con el launcher quedan bloqueadas.</string>
+    <string name="warning_official_source">Descarga oficial: %1$s</string>
+    <string name="warning_expected_sha">Huella SHA-256 oficial: %1$s</string>
+    <string name="action_open_bezeltv_info">Abrir información de BezelTV</string>
+    <string name="info_missing_title">BezelTV no está instalado</string>
+    <string name="info_missing_body">Descarga el launcher oficial BezelTV desde %1$s para integrarlo con BezelTV Helper.</string>
+    <string name="update_notice_title_available">Nueva versión disponible</string>
+    <string name="update_notice_title_required">Actualización necesaria</string>
+    <string name="update_notice_body_available">Instalada: %1$s • Última: %2$s. Tus reglas y ajustes se conservan al actualizar.</string>
+    <string name="update_notice_body_required">Instalada: %1$s • Recomendada para BezelTV %2$s: %3$s+. Tus reglas y ajustes se conservan al actualizar.</string>
+    <string name="action_how_to_update">Cómo actualizar</string>
+    <string name="update_drawer_title">Actualizar BezelTV Helper</string>
+    <string name="update_drawer_subtitle">Instalada %1$s → Disponible %2$s</string>
+    <string name="update_drawer_channels">Descarga desde la web oficial, GitHub Releases, Obtainium o IzzyOnDroid. Tus reglas y ajustes se conservan al actualizar.</string>
+    <string name="status_adb_granted">Autorreparación ADB lista</string>
+    <string name="status_adb_not_granted">Autorreparación ADB</string>
+    <string name="status_fire_os_detected">Fire OS</string>
+    <string name="status_android_tv">Android TV / Google TV</string>
+
+    <!-- Barra lateral expresiva -->
+    <string name="nav_overview">Resumen</string>
+    <string name="nav_behavior">Comportamiento</string>
+    <string name="nav_rules">Reglas</string>
+    <string name="nav_system">ADB y Sistema</string>
+
+    <!-- Acciones principales -->
+    <string name="section_service_title">Servicio de accesibilidad</string>
+    <string name="section_service_summary">Imprescindible para que BezelTV Helper pueda leer los botones del mando, aplicar reglas y asistir los cambios de pantalla en local, sin acceso a internet.</string>
+    <string name="section_service_summary_fireos">Amazon oculta los interruptores de accesibilidad en los ajustes de Fire OS. Activa el servicio por ADB desde la pestaña ADB y Sistema.</string>
+    <string name="action_open_accessibility_settings">Abrir Ajustes de Accesibilidad</string>
+
+    <!-- Ajustes de comportamiento -->
+    <string name="section_behavior_title">Comportamiento y compatibilidad</string>
+    <string name="toggle_master_label">Activar motor Helper</string>
+    <string name="toggle_master_desc">Si está activo, aplica tus reglas de botones, pantallas y ajustes de comportamiento. Si lo desactivas, el mando recupera su comportamiento original sin borrar tus reglas.</string>
+    <string name="toggle_fire_os_label">Redirección de Inicio en Fire OS</string>
+    <string name="toggle_fire_os_desc">Si está activo, oculta el launcher de fábrica con un velo OLED y abre BezelTV al instante. Si lo desactivas, el botón Inicio vuelve al menú original de Amazon.</string>
+    <string name="toggle_apps_library_label">Botón Aplicaciones abre la Bóveda de BezelTV</string>
+    <string name="toggle_apps_library_desc">Si está activo, pulsar Aplicaciones (o abrir el cajón de apps del sistema) abre la Bóveda de BezelTV salvo que configures otra regla. Si lo desactivas, mantiene el cajón original.</string>
+    <string name="toggle_ble_power_label">Sincronización BLE Power en Fire TV</string>
+    <string name="toggle_ble_power_desc">Si está activo, sincroniza el encendido y reposo del mando Bluetooth en Fire TV (requiere permiso ADB). Si lo desactivas, mantiene la gestión de fábrica.</string>
+    <string name="toggle_power_home_label">Volver a Inicio al encender</string>
+    <string name="toggle_power_home_desc">Si está activo, abre BezelTV en primer plano cuando el televisor sale del reposo. Si lo desactivas, continúa en la última app o entrada abierta.</string>
+    <string name="toggle_volume_guard_label">Evitar doble salto de volumen</string>
+    <string name="toggle_volume_guard_desc">Si está activo, filtra pulsaciones repetidas muy rápidas en mandos con rebote para que el volumen cambie paso a paso. Si lo desactivas, pasa todas las pulsaciones sin filtrar.</string>
+    <string name="toggle_gamepad_passthrough_label">Modo directo para mandos de juego</string>
+    <string name="toggle_gamepad_passthrough_desc">Si está activo, deja intactos los botones de mandos de juego en partidas y emuladores. Si lo desactivas, tus reglas personalizadas también se aplicarán a esos mandos.</string>
+    <string name="badge_requires_accessibility">Requiere accesibilidad</string>
+    <string name="badge_requires_engine">Activa el motor Helper</string>
+    <string name="notice_behavior_need_accessibility">Para activar el motor Helper y habilitar estas opciones, primero debes activar el servicio de accesibilidad.</string>
+    <string name="notice_behavior_need_engine">El servicio de accesibilidad ya está activo. Solo falta activar el interruptor superior «Activar motor Helper» para habilitar estos ajustes.</string>
+    <string name="notice_rules_need_accessibility">Para activar el motor Helper y poder añadir o editar reglas, primero debes activar el servicio de accesibilidad.</string>
+    <string name="notice_rules_need_engine">El servicio de accesibilidad ya está activo. Solo falta activar «Activar motor Helper» en Comportamiento para poder añadir o modificar reglas.</string>
+
+    <!-- Probador / captura de botones -->
+    <string name="section_capture_title">Probador de botones del mando</string>
+    <string name="section_capture_summary">Comprueba en tiempo real si el mando responde y qué códigos envía cada botón (no modifica ni guarda reglas).</string>
+    <string name="action_start_capture">Capturar botón</string>
+    <string name="action_cancel_capture">Cancelar captura</string>
+    <string name="capture_waiting">Pulsa cualquier botón del mando ahora…</string>
+    <string name="capture_last_result">Último botón: %3$s (código %1$d, scan %2$d)</string>
+    <string name="capture_none_yet">Aún no se ha capturado ningún botón.</string>
+    <string name="rules_count_summary">%1$d reglas de botón · %2$d reglas de ventana configuradas</string>
+
+    <!-- Autorreparación ADB opcional -->
+    <string name="section_adb_title">Autorreparación ADB</string>
+    <string name="badge_optional">Opcional</string>
+    <string name="badge_required_fireos">Obligatorio en Fire OS</string>
+    <string name="section_adb_summary">Permite que Helper reactive automáticamente la accesibilidad tras reiniciar el televisor y desbloquea ajustes en Fire TV. No es necesario si tu tele ya la mantiene activa.</string>
+    <string name="section_adb_summary_fireos">Necesario en Fire OS para activar el servicio de accesibilidad, mantenerlo tras reiniciar y aplicar los ajustes de Fire TV.</string>
+    <string name="adb_copy_guide">Usa «con adb shell» desde ordenador o Termux; «sin adb shell» dentro de clientes ya conectados como LADB o aShell.</string>
+    <string name="adb_copy_with_prefix">Copiar con «adb shell»</string>
+    <string name="adb_copy_without_prefix">Copiar sin «adb shell»</string>
+    <string name="adb_copied_with_prefix">Copiado con «adb shell» al portapapeles</string>
+    <string name="adb_copied_without_prefix">Copiado sin «adb shell» al portapapeles</string>
+    <string name="action_repair_now">Reparar accesibilidad</string>
+    <string name="adb_repair_success">Servicio de accesibilidad verificado mediante permiso ADB</string>
+    <string name="adb_repair_failed">Falta el permiso ADB. Ejecuta primero el comando superior desde tu ordenador.</string>
+
+    <!-- Configurador unificado de reglas paso a paso -->
+    <string name="section_rules_title">Reglas de botones y pantallas</string>
+    <string name="action_add_rule">Añadir regla</string>
+    <string name="action_edit_rule">Editar</string>
+    <string name="action_remove_rule">Eliminar</string>
+    <string name="rules_empty_hint">Aún no hay reglas configuradas. Pulsa Añadir regla para asignar una acción a un botón del mando o redirigir una pantalla del sistema.</string>
+    <string name="long_press_timeout_label">Tiempo de pulsación larga</string>
+    <string name="long_press_timeout_desc">Cuánto tiempo debes mantener pulsado un botón para lanzar reglas de pulsación larga (valores cortos responden antes; altos evitan toques accidentales).</string>
+
+    <string name="wizard_title_new">Nueva regla</string>
+    <string name="wizard_title_edit">Editar regla</string>
+    <string name="wizard_step_badge">Paso %1$d de %2$d</string>
+    <string name="wizard_step1_title">¿Qué quieres configurar?</string>
+    <string name="wizard_step1_subtitle">Pulsa un botón del mando o abre una pantalla del sistema para capturarla al instante, o elige un atajo debajo.</string>
+    <string name="wizard_capture_cta">Capturar botón o pantalla</string>
+    <string name="wizard_capture_waiting_unified">Esperando… Pulsa un botón del mando o abre una pantalla (Atrás para cancelar).</string>
+    <string name="wizard_quick_presets_label">Atajos frecuentes</string>
+    <string name="wizard_preset_input_key">Tecla Input / Source (KEYCODE_TV_INPUT)</string>
+    <string name="wizard_preset_apps_key">Tecla Aplicaciones (KEYCODE_ALL_APPS)</string>
+    <string name="wizard_preset_manual_window">Introducir paquete manualmente</string>
+
+    <string name="wizard_step2_button_title">Tipo de pulsación</string>
+    <string name="wizard_step2_window_title">Confirmar pantalla detectada</string>
+    <string name="wizard_captured_button_summary">Botón: %1$s (keyCode=%2$d, scanCode=%3$d)</string>
+    <string name="wizard_captured_window_summary">App / pantalla: %1$s</string>
+    <string name="wizard_trigger_short_desc">Se ejecuta al instante con un toque rápido.</string>
+    <string name="wizard_trigger_long_desc">Se ejecuta al mantener pulsado el botón.</string>
+    <string name="wizard_window_scope_exact">Solo esta pantalla concreta</string>
+    <string name="wizard_window_scope_exact_desc">Más preciso (%1$s). Solo actúa al entrar en esta vista, sin afectar al resto de %2$s.</string>
+    <string name="wizard_window_scope_any">Toda la app (%1$s)</string>
+    <string name="wizard_window_scope_any_desc">Actúa al abrir cualquier pantalla de esta app. Recomendado para sustituir un launcher o menú completo.</string>
+    <string name="wizard_change_source">Cambiar botón o pantalla</string>
+
+    <string name="wizard_step3_title">¿Qué acción quieres realizar?</string>
+    <string name="wizard_step3_subtitle">Elige una acción para continuar.</string>
+
+    <string name="wizard_step4_app_title">¿Qué aplicación abrir?</string>
+    <string name="wizard_step4_input_title">¿Qué entrada TV abrir?</string>
+    <string name="wizard_step4_tap_to_next">Elige el destino para revisar el resumen de la regla.</string>
+
+    <string name="wizard_step5_title">Resumen de la regla</string>
+    <string name="wizard_step5_subtitle">Revisa que todo sea correcto antes de guardar.</string>
+    <string name="wizard_summary_source_label">Activador</string>
+    <string name="wizard_summary_action_label">Acción</string>
+    <string name="wizard_summary_target_label">Destino</string>
+
+    <string name="trigger_short">Pulsación corta</string>
+    <string name="trigger_long">Pulsación larga</string>
+    <string name="rule_input_bezeltv_list">Lista de entradas de BezelTV</string>
+    <string name="rule_input_bezeltv_desc">Selector visual de entradas integrado en BezelTV</string>
+    <string name="rule_input_system_switcher">Lista de entradas del sistema</string>
+    <string name="rule_input_system_desc">Menú selector nativo del televisor</string>
+    <string name="inputs_tuner_default_label">Antena / TV</string>
+    <string name="input_hw_tuner_analog">TV analógica</string>
+    <string name="input_hw_tuner_digital">TV digital (TDT)</string>
+    <string name="input_hw_tuner_cable">TV por cable</string>
+    <string name="input_hw_tuner_satellite">TV por satélite</string>
+    <string name="input_hw_composite">AV / Vídeo compuesto</string>
+    <string name="input_hw_component">Componentes (YPbPr)</string>
+    <string name="input_hw_scart">Euroconector (SCART)</string>
+    <string name="input_hw_audio_aux">Audio / AUX</string>
+    <string name="input_hw_other">Otra entrada</string>
+    <string name="window_custom_package_hint">Paquete origen (p. ej. com.ejemplo.launcher)</string>
+    <string name="window_custom_class_hint">Filtro de pantalla (opcional)</string>
+
+    <string name="action_next">Siguiente</string>
+    <string name="action_previous_step">Paso anterior</string>
+    <string name="action_save_rule">Guardar regla</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_close">Cerrar</string>
+
+    <string name="action_type_home">Inicio BezelTV</string>
+    <string name="action_type_inputs">Lista de entradas de BezelTV</string>
+    <string name="action_type_library">Bóveda de apps</string>
+    <string name="action_type_launch_app">Abrir aplicación</string>
+    <string name="action_type_launch_input">Entrada TV</string>
+    <string name="action_type_settings">Ajustes del sistema</string>
+    <string name="action_type_wifi">Ajustes Wi-Fi</string>
+    <string name="action_type_back">Atrás</string>
+    <string name="action_type_recents">Recientes</string>
+    <string name="action_type_mute">Silenciar</string>
+    <string name="action_type_ignore">Ignorar botón</string>
+    <string name="action_desc_home">Vuelve a la pantalla principal de BezelTV.</string>
+    <string name="action_desc_inputs">Abre el selector visual de entradas de BezelTV.</string>
+    <string name="action_desc_library">Abre directamente la Bóveda con todas tus aplicaciones en BezelTV.</string>
+    <string name="action_desc_launch_app">Abre directamente la aplicación que elijas en el siguiente paso.</string>
+    <string name="action_desc_launch_input">Elige en el siguiente paso una entrada física concreta (HDMI, TDT, Componentes…), la lista de BezelTV o la lista del sistema.</string>
+    <string name="action_desc_settings">Abre el menú principal de ajustes del televisor.</string>
+    <string name="action_desc_wifi">Abre directamente los ajustes de red y Wi-Fi del televisor.</string>
+    <string name="action_desc_back">Envía la acción estándar Atrás de Android TV.</string>
+    <string name="action_desc_recents">Muestra las aplicaciones recientes del sistema.</string>
+    <string name="action_desc_mute">Silencia o reactiva el audio del televisor.</string>
+    <string name="action_desc_ignore">Bloquea por completo el botón para que no haga nada al pulsarlo.</string>
+
+    <!-- Idioma, Web QR, Restablecer y pie -->
+    <string name="section_language_title">Idioma</string>
+    <string name="language_system">Predeterminado del sistema</string>
+    <string name="settings_website_label">Web oficial</string>
+    <string name="settings_website_hint">bezeltv.app • Escanear código QR</string>
+    <string name="settings_website_qr_hint">Escanea con tu móvil para abrir la web oficial de BezelTV</string>
+    <string name="settings_website_open_browser">Abrir en navegador del TV</string>
+    <string name="settings_reset_label">Restablecer ajustes</string>
+    <string name="settings_reset_hint">Borra todas tus reglas y devuelve Helper a valores de fábrica</string>
+    <string name="settings_reset_confirm">¿Confirmas que quieres restablecer todos los ajustes y reglas de BezelTV Helper a los valores de fábrica?</string>
+    <string name="settings_reset_done">Ajustes de BezelTV Helper restablecidos</string>
+    <string name="action_confirm_yes">Sí</string>
+    <string name="action_confirm_no">No</string>
+    <string name="error_cannot_open">No se puede abrir %1$s</string>
+    <string name="settings_developer_title">Modo desarrollador (.txt)</string>
+    <string name="settings_developer_desc">Graba eventos de diagnóstico en un archivo local .txt mientras está activo. Si lo mantienes apagado no registra nada; al desactivarlo borra todos los registros.</string>
+    <string name="settings_developer_privacy_title">Modo privacidad (anonimizar .txt)</string>
+    <string name="settings_developer_privacy_desc">Si está activo, sustituye nombres de apps, etiquetas y rutas por alias anónimos al guardar o compartir el .txt.</string>
+    <string name="settings_developer_size">Tamaño actual: %1$s</string>
+    <string name="settings_developer_save_btn">Guardar .txt</string>
+    <string name="settings_developer_share_btn">Compartir .txt</string>
+    <string name="settings_developer_saved_ok">Registro guardado correctamente</string>
+    <string name="settings_developer_saved_path">Guardado en %1$s</string>
+    <string name="settings_developer_saved_err">No se pudo guardar el registro</string>
+    <string name="settings_developer_empty">Aún no hay registros guardados</string>
+    <string name="settings_developer_share_chooser">Enviar registro de BezelTV Helper</string>
+    <string name="version_label">Versión %1$s</string>
+</resources>

@@ -1,0 +1,5 @@
+Initial 1.0.0 release of BezelTV Helper:
+- Remote button remapping (keyCode/scanCode, short/long press) and live tester.
+- Step-by-step rule wizard for buttons and window redirections, including physical TV Inputs.
+- Android-based Fire OS Home override with OLED #0E0F12 veil overlay and wake-to-Home.
+- Bidirectional SHA-256 verification with BezelTV, optional ADB self-repair, and Developer Mode (.txt).

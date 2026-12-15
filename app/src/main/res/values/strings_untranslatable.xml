@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">BezelTV Helper</string>
+    <string name="parent_app_name" translatable="false">BezelTV</string>
+    <string name="brand_studio" translatable="false">velkipo_</string>
+    <string name="url_app_website" translatable="false">https://bezeltv.app/</string>
+    <string name="url_helper_website" translatable="false">https://bezeltv.app/helper</string>
+    <string name="url_studio_website" translatable="false">https://velkipo.dev/</string>
+    <string name="support_email" translatable="false">hello@velkipo.dev</string>
+    <string name="adb_grant_command" translatable="false">adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="adb_enable_service_command" translatable="false">adb shell settings put secure enabled_accessibility_services %1$s</string>
+</resources>

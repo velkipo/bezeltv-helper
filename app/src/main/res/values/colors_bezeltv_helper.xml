@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Superficies Dark / Pure OLED (heredadas de BezelTV) -->
+    <color name="bzh_bg_oled">#000000</color>
+    <color name="bzh_surface_theme">#0E0F12</color>
+    <color name="bzh_surface_matte_carbon">#222222</color>
+    <color name="bzh_chassis_graphite">#3A3A3A</color>
+    <color name="bzh_chassis_outline">#525252</color>
+    <color name="bzh_stand_neck">#3E3E3E</color>
+    <color name="bzh_stand_base">#484848</color>
+
+    <!-- Tipografía / Tinta Dark -->
+    <color name="bzh_text_primary">#E0E0E0</color>
+    <color name="bzh_text_secondary">#9E9E9E</color>
+
+    <!-- Superficies y Tinta Light (versiones positivas) -->
+    <color name="bzh_light_surface">#FFFFFF</color>
+    <color name="bzh_light_ink">#181818</color>
+    <color name="bzh_light_accent">#0074AD</color>
+
+    <!-- Acento de Servicio / Accessibility Helper (Service Cyan — solo marca/icono/banner) -->
+    <color name="bzh_service_cyan">#5AC8FA</color>
+    <color name="bzh_led_core">#5AC8FA</color>
+    <color name="bzh_led_halo">#0284C7</color>
+
+    <!-- Paleta UI de la App — Pure-Dark OLED + Ice Slate -->
+    <color name="bzh_ui_bg_oled">#000000</color>
+    <color name="bzh_ui_bg_theme">#0E0F12</color>
+    <color name="bzh_ui_surface_card">#161920</color>
+    <color name="bzh_ui_surface_elevated">#1E222B</color>
+    <color name="bzh_ui_border_subtle">#262B36</color>
+    <color name="bzh_ui_text_primary">#E0E0E0</color>
+    <color name="bzh_ui_text_secondary">#8F96A3</color>
+    <color name="bzh_ui_text_muted">#5F6673</color>
+    <color name="bzh_ui_accent">#82A6CC</color>
+    <color name="bzh_ui_on_accent">#0B121A</color>
+    <color name="bzh_ui_accent_focus_ring">#9AB9DB</color>
+    <color name="bzh_ui_accent_container">#1A2430</color>
+    <color name="bzh_ui_on_accent_container">#D6E4F2</color>
+    <color name="bzh_ui_accent_muted">#546E8A</color>
+    <color name="bzh_ui_status_ok">#6EBF9B</color>
+    <color name="bzh_ui_status_warn">#D6A656</color>
+    <color name="bzh_ui_status_error">#D46A6A</color>
+</resources>

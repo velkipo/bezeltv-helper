@@ -1,0 +1,1 @@
+Offline companion accessibility bridge and remote button remapper for BezelTV.

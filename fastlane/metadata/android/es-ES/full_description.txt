@@ -1,0 +1,8 @@
+BezelTV Helper es un servicio compañero opcional y 100 % offline para BezelTV en Android TV, Google TV y Fire OS basado en Android (no compatible con Amazon Vega OS).
+
+Características:
+- Remapeo de botones físicos del mando por keyCode y scanCode (pulsación corta y larga) con probador en vivo.
+- Asistente paso a paso para acciones, reglas por ventana, aplicaciones y entradas físicas de TV.
+- Redirección de Inicio en Fire OS basado en Android con velo OLED #0E0F12 y volver a Inicio al encender.
+- Prevención de doble salto de volumen, passthrough para gamepads, sincronización BLE Power en Fire TV y autorreparación opcional vía ADB.
+- Verificación criptográfica mutua por SHA-256 con BezelTV mediante IPC local pasivo, sin permiso INTERNET, sin telemetría, idioma en caliente (en/es-ES) y Modo desarrollador (.txt).
