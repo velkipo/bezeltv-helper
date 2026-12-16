@@ -68,6 +68,7 @@ Companion accessibility bridge for [**BezelTV**](https://bezeltv.app/), built **
   ```text
   A4:63:45:20:C5:78:01:72:E1:2C:2F:7E:F4:34:2C:54:45:1D:C1:F3:9E:9B:04:DC:19:65:37:E1:D2:9E:8B:AE
   ```
+- **Verify Release Downloads:** Each GitHub Release includes a matching `.apk.sha256` checksum file (`sha256sum -c bezeltv-helper-*.apk.sha256`).
 
 ---
 
