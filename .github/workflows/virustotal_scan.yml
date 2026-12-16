@@ -111,8 +111,9 @@ jobs:
                       return sha256, stats, attrs.get("date")
               raise TimeoutError(f"VirusTotal analysis timed out for {os.path.basename(path)}")
 
-          rows = []
+          items = []
           latest_ts = 0
+          max_severity = 0  # 0=TIP, 1=WARNING, 2=CAUTION
           for apk_path in apks:
               name = os.path.basename(apk_path)
               sha256, stats, ts = scan_apk(apk_path)
@@ -125,29 +126,29 @@ jobs:
               total = malicious + suspicious + undetected + harmless
 
               if malicious >= 1:
-                  dot, verdict, count = "🔴", "Malicious", malicious
+                  dot, count, max_severity = "🔴", malicious, max(max_severity, 2)
               elif suspicious >= 1:
-                  dot, verdict, count = "🟡", "Suspicious", suspicious
+                  dot, count, max_severity = "🟡", suspicious, max(max_severity, 1)
               else:
-                  dot, verdict, count = "🟢", "Clean", 0
+                  dot, count = "🟢", 0
 
               report_url = f"https://www.virustotal.com/gui/file/{sha256}/detection"
-              rows.append(f"| {name} | {dot} `{count}/{total}` · **{verdict}** | [View Report]({report_url}) |")
+              items.append(f"> - {name} — {dot} `{count}/{total}` — [View Report]({report_url})")
 
           if latest_ts > 0:
               scan_date = datetime.datetime.fromtimestamp(latest_ts, tz=datetime.timezone.utc).strftime("%Y-%m-%d")
           else:
               scan_date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
 
+          alert_type = ("[!TIP]", "[!WARNING]", "[!CAUTION]")[max_severity]
           vt_block = "\n".join([
               "<!-- virustotal:start -->",
               "## 🛡️ VirusTotal Analysis",
               "",
-              "| File | VirusTotal Status | Detailed Report |",
-              "| :--- | :--- | :--- |",
-              *rows,
-              "",
-              f"*Last scanned: {scan_date} UTC*",
+              f"> {alert_type}",
+              *items,
+              ">",
+              f"> <sub>*Last scanned: {scan_date} UTC*</sub>",
               "<!-- virustotal:end -->",
           ])
 
