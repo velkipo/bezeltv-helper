@@ -27,7 +27,7 @@
     <string name="action_how_to_update">Cómo actualizar</string>
     <string name="update_drawer_title">Actualizar BezelTV Helper</string>
     <string name="update_drawer_subtitle">Instalada %1$s → Disponible %2$s</string>
-    <string name="update_drawer_channels">Descarga desde la web oficial, GitHub Releases, Obtainium o IzzyOnDroid. Tus reglas y ajustes se conservan al actualizar.</string>
+    <string name="update_drawer_channels">Descarga desde la web oficial, GitHub Releases, F-Droid o IzzyOnDroid. Tus reglas y ajustes se conservan al actualizar.</string>
     <string name="status_adb_granted">Autorreparación ADB lista</string>
     <string name="status_adb_not_granted">Autorreparación ADB</string>
     <string name="status_fire_os_detected">Fire OS</string>

@@ -27,7 +27,7 @@
     <string name="action_how_to_update">How to update</string>
     <string name="update_drawer_title">Update BezelTV Helper</string>
     <string name="update_drawer_subtitle">Installed %1$s → Available %2$s</string>
-    <string name="update_drawer_channels">Download from the official website, GitHub Releases, Obtainium, or IzzyOnDroid. Your rules and settings are preserved.</string>
+    <string name="update_drawer_channels">Download from the official website, GitHub Releases, F-Droid, or IzzyOnDroid. Your rules and settings are preserved.</string>
     <string name="status_adb_granted">ADB self-repair ready</string>
     <string name="status_adb_not_granted">ADB self-repair</string>
     <string name="status_fire_os_detected">Fire OS</string>

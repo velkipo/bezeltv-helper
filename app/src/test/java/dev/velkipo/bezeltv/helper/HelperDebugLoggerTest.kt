@@ -48,7 +48,7 @@ class HelperDebugLoggerTest {
         val sample = buildString {
             appendLine("Action executeAction action=LAUNCH_APP pkg=com.plexapp.android -> true")
             appendLine("Window stateChanged pkg=com.plexapp.android cls=com.plexapp.android.Main label=Mi Plex")
-            appendLine("Caller IP=10.0.0.15 MAC=11:22:33:44:55:66 email=test@home.local")
+            appendLine("Caller IP=192.0.2.1 MAC=11:22:33:44:55:66 email=test@home.local")
             appendLine("Redirect com.amazon.tv.launcher -> dev.velkipo.bezeltv")
             appendLine("InputDevices (1): id=2 devName=Mando BT Salon vid=0x1949 pid=0x0406 src=0x301 kbd=nonAlpha ext=true virt=false hasOk=true")
         }
@@ -58,7 +58,7 @@ class HelperDebugLoggerTest {
         assertTrue(result.contains("[PRIVACY MODE:"))
         assertFalse(result.contains("com.plexapp.android"))
         assertFalse(result.contains("Mi Plex"))
-        assertFalse(result.contains("10.0.0.15"))
+        assertFalse(result.contains("192.0.2.1"))
         assertFalse(result.contains("11:22:33:44:55:66"))
         assertFalse(result.contains("test@home.local"))
         assertFalse(result.contains("Mando BT Salon"))
