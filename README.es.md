@@ -63,7 +63,7 @@ Puente de accesibilidad compañero para [**BezelTV**](https://bezeltv.app/), des
 - Cero permiso `android.permission.INTERNET` — funcionamiento 100 % offline ([Política de privacidad](https://bezeltv.app/privacy)).
 - Cero telemetría, analíticas, publicidad o SDKs propietarios (preparado para F-Droid y *Reproducible Builds*).
 - **Canales de descarga y actualización** *(fuera de Google Play y Amazon Appstore)*:
-  - [Página oficial del Helper](https://bezeltv.app/helper) · [GitHub Releases](https://github.com/velkipo/bezeltv-helper/releases) · **Obtainium** · **IzzyOnDroid** *(conserva la firma oficial)* · **F-Droid**.
+  - [Página oficial del Helper](https://bezeltv.app/helper) · [GitHub Releases](https://github.com/velkipo/bezeltv-helper/releases) · **IzzyOnDroid** *(conserva la firma oficial)* · **F-Droid**.
 - **Huella `SHA-256` del certificado oficial de firma:**
   ```text
   A4:63:45:20:C5:78:01:72:E1:2C:2F:7E:F4:34:2C:54:45:1D:C1:F3:9E:9B:04:DC:19:65:37:E1:D2:9E:8B:AE

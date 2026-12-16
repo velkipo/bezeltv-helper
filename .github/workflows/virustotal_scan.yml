@@ -1,0 +1,37 @@
+name: VirusTotal Scan
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to scan (e.g. v1.0.0)'
+        required: true
+        type: string
+
+jobs:
+  virustotal:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Resolve release ID
+        id: release_info
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          release_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" --jq '.id')"
+          echo "release_id=${release_id}" >> "$GITHUB_OUTPUT"
+
+      - name: VirusTotal Scan
+        uses: crazy-max/ghaction-virustotal@v5
+        with:
+          vt_api_key: ${{ secrets.VT_API_KEY || secrets.VIRUS_TOTAL_API_KEY }}
+          release_id: ${{ github.event.release.id || steps.release_info.outputs.release_id }}
+          request_rate: 1
+          update_release_body: true
+          files: |
+            \.apk$
