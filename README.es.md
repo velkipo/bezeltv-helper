@@ -141,7 +141,10 @@ Una app de terminal normal sin permisos elevados no puede conceder permisos por 
 
 ## Traducciones y Contribuciones
 
-- BezelTV Helper utiliza `res/values/strings.xml` (`en`) como idioma base e incluye español de España (`res/values-es-rES/strings.xml`), preparado para traducciones comunitarias en **Hosted Weblate** (`generateLocaleConfig = true`).
+[![Estado de la traducción](https://hosted.weblate.org/widget/bezeltv/helper-app/svg-badge.svg)](https://hosted.weblate.org/engage/bezeltv/)
+
+- BezelTV Helper utiliza `res/values/strings.xml` (`en`) como idioma base e incluye español de España (`res/values-es-rES/strings.xml`) (`generateLocaleConfig = true`).
+- **Traduce en Hosted Weblate:** [hosted.weblate.org/projects/bezeltv](https://hosted.weblate.org/projects/bezeltv/) ([componente Helper App](https://hosted.weblate.org/projects/bezeltv/helper-app/))
 - **Norma de traducción:** Al traducir, mantén una redacción neutra e inclusiva sin asumir el género de quien usa la aplicación.
 - **Reportes y sugerencias:** Comparte incidencias, mejoras o registros de diagnóstico (con **Modo privacidad** si lo prefieres) en [bezeltv.app/report](https://bezeltv.app/report) o mediante Issues en GitHub.
 
