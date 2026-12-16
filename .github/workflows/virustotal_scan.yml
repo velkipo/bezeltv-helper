@@ -9,6 +9,11 @@ on:
         description: "Release tag to scan (e.g. v1.0.0)"
         required: true
         type: string
+      force_rescan:
+        description: "Force a fresh VirusTotal rescan even if already scanned"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: virustotal-scan-${{ github.repository }}
@@ -26,6 +31,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.event.release.tag_name }}
+          FORCE_RESCAN: ${{ github.event_name == 'workflow_dispatch' && inputs.force_rescan || 'false' }}
           ASSET_PATTERNS: "*.apk"
           VT_API_KEY: ${{ secrets.VT_API_KEY || secrets.VIRUS_TOTAL_API_KEY }}
         run: |
@@ -93,6 +99,7 @@ jobs:
               if upload_file is None:
                   req = urllib.request.Request(
                       url,
+                      data=b"" if method == "POST" else None,
                       method=method,
                       headers={"x-apikey": api_key, "Accept": "application/json"},
                   )
@@ -187,46 +194,58 @@ jobs:
               )
 
 
-          def scan_file(path: Path, api_key: str) -> dict:
+          def scan_file(path: Path, api_key: str, force_rescan: bool = False) -> dict:
               sha256 = compute_sha256(path)
               print(f"Checking VirusTotal report for {path.name} (sha256={sha256})...")
 
               code, payload = vt_request("GET", f"{VT_API_BASE}/files/{sha256}", api_key)
               stats: dict = {}
               scan_ts: int | None = None
+              analysis_id: str | None = None
 
               if code == 200:
                   attrs = payload.get("data", {}).get("attributes", {})
                   candidate_stats = attrs.get("last_analysis_stats") or {}
-                  if stats_total(candidate_stats) > 0:
+                  if not force_rescan and stats_total(candidate_stats) > 0:
                       stats = candidate_stats
                       raw_ts = attrs.get("last_analysis_date")
                       scan_ts = int(raw_ts) if raw_ts is not None else None
                       print(f"Reusing existing VirusTotal analysis for {path.name}.")
+                  elif force_rescan:
+                      print(f"Forcing fresh VirusTotal rescan for {path.name}...")
+                      re_code, re_payload = vt_request(
+                          "POST", f"{VT_API_BASE}/files/{sha256}/analyse", api_key
+                      )
+                      analysis_id = re_payload.get("data", {}).get("id")
+                      if re_code not in (200, 201) or not analysis_id:
+                          raise RuntimeError(
+                              f"VirusTotal rescan failed for {path.name} (HTTP {re_code}): {re_payload}"
+                          )
               elif code != 404:
                   raise RuntimeError(
                       f"VirusTotal lookup failed for {path.name} (HTTP {code}): {payload}"
                   )
 
               if not stats:
-                  upload_url = f"{VT_API_BASE}/files"
-                  file_size = path.stat().st_size
-                  if file_size > MAX_DIRECT_UPLOAD_BYTES:
-                      print(f"{path.name} exceeds 32 MB ({file_size} bytes); requesting upload URL...")
-                      u_code, u_payload = vt_request("GET", f"{VT_API_BASE}/files/upload_url", api_key)
-                      if u_code != 200 or not u_payload.get("data"):
-                          raise RuntimeError(
-                              f"Failed to obtain upload_url for {path.name} (HTTP {u_code}): {u_payload}"
-                          )
-                      upload_url = str(u_payload["data"])
+                  if not analysis_id:
+                      upload_url = f"{VT_API_BASE}/files"
+                      file_size = path.stat().st_size
+                      if file_size > MAX_DIRECT_UPLOAD_BYTES:
+                          print(f"{path.name} exceeds 32 MB ({file_size} bytes); requesting upload URL...")
+                          u_code, u_payload = vt_request("GET", f"{VT_API_BASE}/files/upload_url", api_key)
+                          if u_code != 200 or not u_payload.get("data"):
+                              raise RuntimeError(
+                                  f"Failed to obtain upload_url for {path.name} (HTTP {u_code}): {u_payload}"
+                              )
+                          upload_url = str(u_payload["data"])
 
-                  print(f"Uploading {path.name} to VirusTotal...")
-                  up_code, up_payload = vt_request("POST", upload_url, api_key, upload_file=path)
-                  analysis_id = up_payload.get("data", {}).get("id")
-                  if up_code not in (200, 201) or not analysis_id:
-                      raise RuntimeError(
-                          f"VirusTotal upload failed for {path.name} (HTTP {up_code}): {up_payload}"
-                      )
+                      print(f"Uploading {path.name} to VirusTotal...")
+                      up_code, up_payload = vt_request("POST", upload_url, api_key, upload_file=path)
+                      analysis_id = up_payload.get("data", {}).get("id")
+                      if up_code not in (200, 201) or not analysis_id:
+                          raise RuntimeError(
+                              f"VirusTotal upload failed for {path.name} (HTTP {up_code}): {up_payload}"
+                          )
 
                   for attempt in range(1, MAX_POLL_ATTEMPTS + 1):
                       print(f"Polling analysis {analysis_id} for {path.name} ({attempt}/{MAX_POLL_ATTEMPTS})...")
@@ -329,6 +348,7 @@ jobs:
               repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
               tag = os.environ.get("RELEASE_TAG", "").strip()
               api_key = os.environ.get("VT_API_KEY", "").strip()
+              force_rescan = os.environ.get("FORCE_RESCAN", "false").strip().lower() == "true"
               patterns = parse_patterns(os.environ.get("ASSET_PATTERNS", "*.apk"))
 
               if not repo:
@@ -393,7 +413,7 @@ jobs:
                       print(f"No downloaded files found in {ASSETS_DIR}; skipping.")
                       return 0
 
-                  results = [scan_file(asset_path, api_key) for asset_path in asset_files]
+                  results = [scan_file(asset_path, api_key, force_rescan=force_rescan) for asset_path in asset_files]
                   vt_block = build_vt_block(results)
 
                   current_body = release_data.get("body") or ""
