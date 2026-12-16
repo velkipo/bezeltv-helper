@@ -1,0 +1,175 @@
+name: Release Checksums
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to generate checksums for (e.g. v1.0.0)"
+        required: true
+        type: string
+      overwrite:
+        description: "Regenerate and overwrite existing .sha256 assets"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: release-checksums-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  checksums:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Generate and upload SHA-256 release checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.event.release.tag_name }}
+          OVERWRITE: ${{ github.event_name == 'workflow_dispatch' && inputs.overwrite || 'false' }}
+          ASSET_PATTERNS: "*.apk"
+        run: |
+          python3 - <<'PY'
+          from __future__ import annotations
+
+          import fnmatch
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import shutil
+          import subprocess
+          import sys
+          from urllib.parse import quote
+
+          WORK_DIR = Path("/tmp/release-checksums")
+
+
+          def run_cmd(cmd: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+              res = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
+              if res.returncode != 0:
+                  raise RuntimeError(
+                      f"Command failed ({res.returncode}): {' '.join(cmd)}\n"
+                      f"stdout: {res.stdout.strip()}\nstderr: {res.stderr.strip()}"
+                  )
+              return res
+
+
+          def compute_sha256(path: Path) -> str:
+              digest = hashlib.sha256()
+              with path.open("rb") as fh:
+                  for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                      digest.update(chunk)
+              return digest.hexdigest()
+
+
+          def parse_patterns(raw: str) -> list[str]:
+              return [p.strip() for p in re.split(r"[\s,]+", raw.strip()) if p.strip()]
+
+
+          def main() -> int:
+              repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+              tag = os.environ.get("RELEASE_TAG", "").strip()
+              overwrite = os.environ.get("OVERWRITE", "false").strip().lower() == "true"
+              patterns = parse_patterns(os.environ.get("ASSET_PATTERNS", "*.apk"))
+
+              if not repo:
+                  raise RuntimeError("GITHUB_REPOSITORY is not set.")
+              if not tag:
+                  raise RuntimeError("RELEASE_TAG is empty.")
+              if not patterns:
+                  raise RuntimeError("ASSET_PATTERNS is empty.")
+
+              rel_res = run_cmd([
+                  "gh",
+                  "api",
+                  f"repos/{repo}/releases/tags/{quote(tag, safe='')}",
+              ])
+              release_data = json.loads(rel_res.stdout)
+              assets = release_data.get("assets") or []
+              existing_names = {a["name"] for a in assets if a.get("name")}
+              matching_names = sorted({
+                  name
+                  for name in existing_names
+                  if any(fnmatch.fnmatch(name, pat) for pat in patterns)
+              })
+
+              if not matching_names:
+                  print(f"No assets matching {patterns} in {repo}@{tag}; skipping checksum generation.")
+                  return 0
+
+              targets = [
+                  name for name in matching_names
+                  if overwrite or f"{name}.sha256" not in existing_names
+              ]
+              skipped = [name for name in matching_names if name not in targets]
+
+              if WORK_DIR.exists():
+                  shutil.rmtree(WORK_DIR)
+              WORK_DIR.mkdir(parents=True, exist_ok=True)
+
+              uploaded: list[tuple[str, str]] = []
+              try:
+                  for name in targets:
+                      run_cmd([
+                          "gh",
+                          "release",
+                          "download",
+                          tag,
+                          "--repo",
+                          repo,
+                          "--pattern",
+                          name,
+                          "--dir",
+                          str(WORK_DIR),
+                      ])
+                      asset_path = WORK_DIR / name
+                      if not asset_path.is_file():
+                          raise RuntimeError(f"Expected downloaded asset missing: {asset_path}")
+
+                      sha256 = compute_sha256(asset_path)
+                      checksum_path = WORK_DIR / f"{name}.sha256"
+                      checksum_path.write_text(f"{sha256}  {name}\n", encoding="utf-8")
+                      run_cmd(["sha256sum", "-c", checksum_path.name], cwd=WORK_DIR)
+                      uploaded.append((checksum_path.name, sha256))
+
+                  if uploaded:
+                      upload_cmd = [
+                          "gh",
+                          "release",
+                          "upload",
+                          tag,
+                          *[str(WORK_DIR / fname) for fname, _ in uploaded],
+                          "--repo",
+                          repo,
+                          "--clobber",
+                      ]
+                      run_cmd(upload_cmd)
+
+                  summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+                  if summary_path:
+                      lines = [f"## Release Checksums (`{repo}@{tag}`)", ""]
+                      for fname, digest in uploaded:
+                          lines.append(f"- Uploaded `{fname}` (`{digest}`)")
+                      for name in skipped:
+                          lines.append(f"- Kept existing `{name}.sha256` (`overwrite=false`)")
+                      Path(summary_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+                  print(
+                      f"Completed checksums for {repo}@{tag}: "
+                      f"{len(uploaded)} uploaded, {len(skipped)} skipped."
+                  )
+                  return 0
+              finally:
+                  if WORK_DIR.exists():
+                      shutil.rmtree(WORK_DIR, ignore_errors=True)
+
+
+          sys.exit(main())
+          PY
