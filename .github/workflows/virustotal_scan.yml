@@ -6,163 +6,424 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag to scan (e.g. v1.0.0)'
+        description: "Release tag to scan (e.g. v1.0.0)"
         required: true
         type: string
+
+concurrency:
+  group: virustotal-scan-${{ github.repository }}
+  cancel-in-progress: false
 
 jobs:
   virustotal:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    steps:
-      - name: Download release APK assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
-        run: |
-          mkdir -p /tmp/vt-assets
-          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.apk" --dir /tmp/vt-assets
 
-      - name: Scan APKs with VirusTotal and update release notes
+    steps:
+      - name: Scan release assets with VirusTotal and update release notes
         env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.event.release.tag_name }}
+          ASSET_PATTERNS: "*.apk"
           VT_API_KEY: ${{ secrets.VT_API_KEY || secrets.VIRUS_TOTAL_API_KEY }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: |
           python3 - <<'PY'
-          import datetime
-          import glob
+          from __future__ import annotations
+
+          from datetime import datetime, timezone
+          import fnmatch
           import hashlib
           import json
           import os
+          from pathlib import Path
           import re
+          import shutil
           import subprocess
+          import sys
           import time
           import urllib.error
+          from urllib.parse import quote
           import urllib.request
 
-          vt_key = os.environ.get("VT_API_KEY", "").strip()
-          if not vt_key:
-              raise SystemExit("Missing VT_API_KEY secret.")
-
-          repo = os.environ["GITHUB_REPOSITORY"]
-          tag = os.environ["RELEASE_TAG"]
-          apks = sorted(glob.glob("/tmp/vt-assets/*.apk"))
-          if not apks:
-              raise SystemExit(f"No .apk assets found in release {tag}.")
-
           MIN_INTERVAL = 60.0
-          last_vt_call = 0.0
+          MAX_DIRECT_UPLOAD_BYTES = 32 * 1024 * 1024
+          MAX_POLL_ATTEMPTS = 10
+          MAX_RETRIES = 2
+          VT_API_BASE = "https://www.virustotal.com/api/v3"
+          ASSETS_DIR = Path("/tmp/vt-assets")
+          NOTES_FILE = Path("/tmp/vt-notes.md")
+          SEVERITY_RANK = {"TIP": 0, "WARNING": 1, "CAUTION": 2}
+          TRANSIENT_HTTP_CODES = {429, 500, 502, 503, 504}
 
-          def pace():
-              global last_vt_call
-              elapsed = time.monotonic() - last_vt_call
-              if last_vt_call > 0 and elapsed < MIN_INTERVAL:
-                  time.sleep(MIN_INTERVAL - elapsed)
-              last_vt_call = time.monotonic()
+          last_vt_call_at: float | None = None
 
-          def vt_json(url):
-              pace()
-              req = urllib.request.Request(url, headers={"x-apikey": vt_key, "Accept": "application/json"})
+
+          def run_cmd(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+              res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+              if res.returncode != 0:
+                  raise RuntimeError(
+                      f"Command failed ({res.returncode}): {' '.join(cmd)}\n"
+                      f"stdout: {res.stdout.strip()}\nstderr: {res.stderr.strip()}"
+                  )
+              return res
+
+
+          def wait_for_vt_rate_limit() -> None:
+              global last_vt_call_at
+              if last_vt_call_at is None:
+                  return
+              elapsed = time.monotonic() - last_vt_call_at
+              if elapsed < MIN_INTERVAL:
+                  wait_s = MIN_INTERVAL - elapsed
+                  print(f"Waiting {wait_s:.1f}s to respect 1 req/min VirusTotal rate limit...")
+                  time.sleep(wait_s)
+
+
+          def _vt_http_once(
+              method: str,
+              url: str,
+              api_key: str,
+              upload_file: Path | None = None,
+          ) -> tuple[int, dict]:
+              global last_vt_call_at
+              wait_for_vt_rate_limit()
+
+              if upload_file is None:
+                  req = urllib.request.Request(
+                      url,
+                      method=method,
+                      headers={"x-apikey": api_key, "Accept": "application/json"},
+                  )
+                  try:
+                      with urllib.request.urlopen(req, timeout=30) as resp:
+                          body_text = resp.read().decode("utf-8", errors="replace")
+                          status_code = resp.status
+                  except urllib.error.HTTPError as exc:
+                      body_text = exc.read().decode("utf-8", errors="replace")
+                      status_code = exc.code
+                  finally:
+                      last_vt_call_at = time.monotonic()
+              else:
+                  escaped_key = api_key.replace("\\", "\\\\").replace('"', '\\"')
+                  curl_cfg = (
+                      f'header = "x-apikey: {escaped_key}"\n'
+                      'header = "Accept: application/json"\n'
+                  )
+                  cmd = [
+                      "curl",
+                      "-sS",
+                      "--connect-timeout",
+                      "20",
+                      "--max-time",
+                      "180",
+                      "-w",
+                      "\n%{http_code}",
+                      "-K",
+                      "-",
+                      "-X",
+                      method,
+                      "-F",
+                      f"file=@{upload_file}",
+                      url,
+                  ]
+                  try:
+                      res = subprocess.run(
+                          cmd,
+                          input=curl_cfg,
+                          capture_output=True,
+                          text=True,
+                          check=False,
+                      )
+                  finally:
+                      last_vt_call_at = time.monotonic()
+
+                  if res.returncode != 0:
+                      raise RuntimeError(f"curl upload failed ({res.returncode}): {res.stderr.strip()}")
+
+                  if "\n" in res.stdout:
+                      body_text, status_text = res.stdout.rsplit("\n", 1)
+                  else:
+                      body_text, status_text = "", res.stdout
+                  status_code = int(status_text.strip())
+
               try:
-                  with urllib.request.urlopen(req, timeout=30) as resp:
-                      return resp.status, json.loads(resp.read().decode("utf-8"))
-              except urllib.error.HTTPError as e:
-                  if e.code == 404:
-                      return 404, None
-                  body = e.read().decode("utf-8", errors="replace")
-                  raise RuntimeError(f"VirusTotal API HTTP {e.code} for {url}: {body}")
+                  payload = json.loads(body_text) if body_text.strip() else {}
+              except json.JSONDecodeError:
+                  payload = {"raw_body": body_text[:500]}
+              return status_code, payload
 
-          def vt_upload(path):
-              size = os.path.getsize(path)
-              upload_url = "https://www.virustotal.com/api/v3/files"
-              if size > 32 * 1024 * 1024:
-                  _, data = vt_json("https://www.virustotal.com/api/v3/files/upload_url")
-                  upload_url = data["data"]
-              pace()
-              out = subprocess.check_output(
-                  ["curl", "-sS", "--fail-with-body", "-X", "POST", "-H", f"x-apikey: {vt_key}", "-F", f"file=@{path}", upload_url],
-                  text=True,
+
+          def vt_request(
+              method: str,
+              url: str,
+              api_key: str,
+              upload_file: Path | None = None,
+          ) -> tuple[int, dict]:
+              for attempt in range(MAX_RETRIES + 1):
+                  status_code, payload = _vt_http_once(method, url, api_key, upload_file=upload_file)
+                  if status_code in TRANSIENT_HTTP_CODES and attempt < MAX_RETRIES:
+                      print(f"Transient HTTP {status_code} from VirusTotal; retrying after rate-limit window...")
+                      continue
+                  return status_code, payload
+              return status_code, payload
+
+
+          def compute_sha256(path: Path) -> str:
+              digest = hashlib.sha256()
+              with path.open("rb") as fh:
+                  for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                      digest.update(chunk)
+              return digest.hexdigest()
+
+
+          def stats_total(stats: dict) -> int:
+              return (
+                  int(stats.get("malicious", 0))
+                  + int(stats.get("suspicious", 0))
+                  + int(stats.get("undetected", 0))
+                  + int(stats.get("harmless", 0))
               )
-              return json.loads(out)["data"]["id"]
 
-          def scan_apk(path):
-              h = hashlib.sha256()
-              with open(path, "rb") as f:
-                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
-                      h.update(chunk)
-              sha256 = h.hexdigest()
 
-              status, file_data = vt_json(f"https://www.virustotal.com/api/v3/files/{sha256}")
-              if status == 200 and file_data:
-                  attrs = file_data["data"]["attributes"]
-                  stats = attrs.get("last_analysis_stats", {})
-                  total = sum(int(stats.get(k, 0)) for k in ("malicious", "suspicious", "undetected", "harmless"))
-                  if total > 0:
-                      return sha256, stats, attrs.get("last_analysis_date")
+          def scan_file(path: Path, api_key: str) -> dict:
+              sha256 = compute_sha256(path)
+              print(f"Checking VirusTotal report for {path.name} (sha256={sha256})...")
 
-              analysis_id = vt_upload(path)
-              for _ in range(10):
-                  _, analysis = vt_json(f"https://www.virustotal.com/api/v3/analyses/{analysis_id}")
-                  attrs = analysis["data"]["attributes"]
-                  if attrs.get("status") == "completed":
-                      stats = attrs.get("stats", {})
-                      return sha256, stats, attrs.get("date")
-              raise TimeoutError(f"VirusTotal analysis timed out for {os.path.basename(path)}")
+              code, payload = vt_request("GET", f"{VT_API_BASE}/files/{sha256}", api_key)
+              stats: dict = {}
+              scan_ts: int | None = None
 
-          items = []
-          latest_ts = 0
-          max_severity = 0  # 0=TIP, 1=WARNING, 2=CAUTION
-          for apk_path in apks:
-              name = os.path.basename(apk_path)
-              sha256, stats, ts = scan_apk(apk_path)
-              if ts:
-                  latest_ts = max(latest_ts, int(ts))
+              if code == 200:
+                  attrs = payload.get("data", {}).get("attributes", {})
+                  candidate_stats = attrs.get("last_analysis_stats") or {}
+                  if stats_total(candidate_stats) > 0:
+                      stats = candidate_stats
+                      raw_ts = attrs.get("last_analysis_date")
+                      scan_ts = int(raw_ts) if raw_ts is not None else None
+                      print(f"Reusing existing VirusTotal analysis for {path.name}.")
+              elif code != 404:
+                  raise RuntimeError(
+                      f"VirusTotal lookup failed for {path.name} (HTTP {code}): {payload}"
+                  )
+
+              if not stats:
+                  upload_url = f"{VT_API_BASE}/files"
+                  file_size = path.stat().st_size
+                  if file_size > MAX_DIRECT_UPLOAD_BYTES:
+                      print(f"{path.name} exceeds 32 MB ({file_size} bytes); requesting upload URL...")
+                      u_code, u_payload = vt_request("GET", f"{VT_API_BASE}/files/upload_url", api_key)
+                      if u_code != 200 or not u_payload.get("data"):
+                          raise RuntimeError(
+                              f"Failed to obtain upload_url for {path.name} (HTTP {u_code}): {u_payload}"
+                          )
+                      upload_url = str(u_payload["data"])
+
+                  print(f"Uploading {path.name} to VirusTotal...")
+                  up_code, up_payload = vt_request("POST", upload_url, api_key, upload_file=path)
+                  analysis_id = up_payload.get("data", {}).get("id")
+                  if up_code not in (200, 201) or not analysis_id:
+                      raise RuntimeError(
+                          f"VirusTotal upload failed for {path.name} (HTTP {up_code}): {up_payload}"
+                      )
+
+                  for attempt in range(1, MAX_POLL_ATTEMPTS + 1):
+                      print(f"Polling analysis {analysis_id} for {path.name} ({attempt}/{MAX_POLL_ATTEMPTS})...")
+                      a_code, a_payload = vt_request(
+                          "GET", f"{VT_API_BASE}/analyses/{analysis_id}", api_key
+                      )
+                      if a_code != 200:
+                          raise RuntimeError(
+                              f"VirusTotal analysis poll failed (HTTP {a_code}): {a_payload}"
+                          )
+                      a_attrs = a_payload.get("data", {}).get("attributes", {})
+                      if a_attrs.get("status") == "completed":
+                          stats = a_attrs.get("stats") or {}
+                          raw_ts = a_attrs.get("date")
+                          scan_ts = int(raw_ts) if raw_ts is not None else None
+                          break
+                  else:
+                      raise RuntimeError(
+                          f"Timed out waiting for VirusTotal analysis {analysis_id} ({path.name})."
+                      )
+
+                  if stats_total(stats) <= 0:
+                      f_code, f_payload = vt_request("GET", f"{VT_API_BASE}/files/{sha256}", api_key)
+                      if f_code == 200:
+                          f_attrs = f_payload.get("data", {}).get("attributes", {})
+                          stats = f_attrs.get("last_analysis_stats") or {}
+                          raw_ts = f_attrs.get("last_analysis_date")
+                          scan_ts = int(raw_ts) if raw_ts is not None else scan_ts
+
               malicious = int(stats.get("malicious", 0))
               suspicious = int(stats.get("suspicious", 0))
-              undetected = int(stats.get("undetected", 0))
-              harmless = int(stats.get("harmless", 0))
-              total = malicious + suspicious + undetected + harmless
+              total = stats_total(stats)
+              if total <= 0:
+                  raise RuntimeError(f"VirusTotal returned empty stats for {path.name}: {stats}")
 
               if malicious >= 1:
-                  dot, count, max_severity = "🔴", malicious, max(max_severity, 2)
+                  dot, count, severity = "🔴", malicious, "CAUTION"
               elif suspicious >= 1:
-                  dot, count, max_severity = "🟡", suspicious, max(max_severity, 1)
+                  dot, count, severity = "🟡", suspicious, "WARNING"
               else:
-                  dot, count = "🟢", 0
+                  dot, count, severity = "🟢", 0, "TIP"
 
-              report_url = f"https://www.virustotal.com/gui/file/{sha256}/detection"
-              items.append(f"> - {name} — {dot} `{count}/{total}` — [View Report]({report_url})")
+              return {
+                  "name": path.name,
+                  "sha256": sha256,
+                  "dot": dot,
+                  "count": count,
+                  "total": total,
+                  "severity": severity,
+                  "scan_ts": scan_ts if scan_ts is not None else int(time.time()),
+              }
 
-          if latest_ts > 0:
-              scan_date = datetime.datetime.fromtimestamp(latest_ts, tz=datetime.timezone.utc).strftime("%Y-%m-%d")
-          else:
-              scan_date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
 
-          alert_type = ("[!TIP]", "[!WARNING]", "[!CAUTION]")[max_severity]
-          vt_block = "\n".join([
-              "<!-- virustotal:start -->",
-              "## 🛡️ VirusTotal Analysis",
-              "",
-              f"> {alert_type}",
-              *items,
-              ">",
-              f"> <sub>*Last scanned: {scan_date} UTC*</sub>",
-              "<!-- virustotal:end -->",
-          ])
+          def clean_previous_vt_blocks(body: str) -> str:
+              cleaned = re.sub(
+                  r"\n*<!--\s*virustotal:start\s*-->.*?<!--\s*virustotal:end\s*-->\n*",
+                  "\n\n",
+                  body,
+                  flags=re.DOTALL,
+              )
+              cleaned = re.sub(
+                  r"\n*<!--\s*ghaction-virustotal:files:start\s*-->.*?<!--\s*ghaction-virustotal:files:end\s*-->\n*",
+                  "\n\n",
+                  cleaned,
+                  flags=re.DOTALL,
+              )
+              cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+              return cleaned
 
-          current_body = subprocess.check_output(
-              ["gh", "api", f"repos/{repo}/releases/tags/{tag}", "--jq", ".body // \"\""],
-              text=True,
-          )
-          cleaned = re.sub(r"<!--\s*ghaction-virustotal:files:start\s*-->.*?<!--\s*ghaction-virustotal:files:end\s*-->", "", current_body, flags=re.DOTALL)
-          cleaned = re.sub(r"<!--\s*virustotal:start\s*-->.*?<!--\s*virustotal:end\s*-->", "", cleaned, flags=re.DOTALL)
-          cleaned = cleaned.rstrip()
-          new_body = f"{cleaned}\n\n{vt_block}\n" if cleaned else f"{vt_block}\n"
 
-          notes_path = "/tmp/vt_release_notes.md"
-          with open(notes_path, "w", encoding="utf-8") as f:
-              f.write(new_body)
-          subprocess.check_call(["gh", "release", "edit", tag, "--repo", repo, "--notes-file", notes_path])
+          def build_vt_block(results: list[dict]) -> str:
+              overall_severity = max(results, key=lambda r: SEVERITY_RANK[r["severity"]])["severity"]
+              latest_ts = max(int(r["scan_ts"]) for r in results)
+              last_scanned = datetime.fromtimestamp(latest_ts, tz=timezone.utc).strftime("%Y-%m-%d")
+
+              lines = [
+                  "<!-- virustotal:start -->",
+                  "## 🛡️ VirusTotal Analysis",
+                  "",
+                  f"> [!{overall_severity}]",
+              ]
+              for r in results:
+                  lines.append(
+                      f"> - {r['name']} — {r['dot']} `{r['count']}/{r['total']}` — "
+                      f"[View Report](https://www.virustotal.com/gui/file/{r['sha256']}/detection)"
+                  )
+              lines.extend([
+                  ">",
+                  f"> <sub>*Last scanned: {last_scanned} UTC*</sub>",
+                  "<!-- virustotal:end -->",
+              ])
+              return "\n".join(lines)
+
+
+          def parse_patterns(raw: str) -> list[str]:
+              return [p.strip() for p in re.split(r"[\s,]+", raw.strip()) if p.strip()]
+
+
+          def main() -> int:
+              repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+              tag = os.environ.get("RELEASE_TAG", "").strip()
+              api_key = os.environ.get("VT_API_KEY", "").strip()
+              patterns = parse_patterns(os.environ.get("ASSET_PATTERNS", "*.apk"))
+
+              if not repo:
+                  raise RuntimeError("GITHUB_REPOSITORY is not set.")
+              if not tag:
+                  raise RuntimeError("RELEASE_TAG is empty.")
+              if not patterns:
+                  raise RuntimeError("ASSET_PATTERNS is empty.")
+              if not api_key:
+                  print(
+                      "::error::Missing VirusTotal API key. Configure VT_API_KEY in repository Secrets.",
+                      file=sys.stderr,
+                  )
+                  return 1
+
+              rel_res = run_cmd([
+                  "gh",
+                  "api",
+                  f"repos/{repo}/releases/tags/{quote(tag, safe='')}",
+              ])
+              release_data = json.loads(rel_res.stdout)
+              assets = release_data.get("assets") or []
+              matching_names = sorted({
+                  a["name"]
+                  for a in assets
+                  if any(fnmatch.fnmatch(a["name"], pat) for pat in patterns)
+              })
+
+              if not matching_names:
+                  print(f"No assets matching {patterns} in {repo}@{tag}; skipping VirusTotal update.")
+                  return 0
+
+              if ASSETS_DIR.exists():
+                  shutil.rmtree(ASSETS_DIR)
+              ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+
+              try:
+                  active_patterns = [
+                      pat for pat in patterns
+                      if any(fnmatch.fnmatch(name, pat) for name in matching_names)
+                  ]
+                  print(f"Downloading {len(matching_names)} asset(s) for {repo}@{tag}...")
+                  for pat in active_patterns:
+                      run_cmd([
+                          "gh",
+                          "release",
+                          "download",
+                          tag,
+                          "--repo",
+                          repo,
+                          "--pattern",
+                          pat,
+                          "--dir",
+                          str(ASSETS_DIR),
+                      ])
+
+                  asset_files = sorted(
+                      (ASSETS_DIR / name for name in matching_names if (ASSETS_DIR / name).is_file()),
+                      key=lambda p: p.name,
+                  )
+                  if not asset_files:
+                      print(f"No downloaded files found in {ASSETS_DIR}; skipping.")
+                      return 0
+
+                  results = [scan_file(asset_path, api_key) for asset_path in asset_files]
+                  vt_block = build_vt_block(results)
+
+                  current_body = release_data.get("body") or ""
+                  cleaned_body = clean_previous_vt_blocks(current_body)
+                  updated_body = f"{cleaned_body}\n\n{vt_block}\n" if cleaned_body else f"{vt_block}\n"
+
+                  NOTES_FILE.write_text(updated_body, encoding="utf-8")
+                  run_cmd([
+                      "gh",
+                      "release",
+                      "edit",
+                      tag,
+                      "--repo",
+                      repo,
+                      "--notes-file",
+                      str(NOTES_FILE),
+                  ])
+
+                  summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+                  if summary_path:
+                      Path(summary_path).write_text(f"{vt_block}\n", encoding="utf-8")
+
+                  print(f"Updated release {tag} notes with VirusTotal analysis for {len(results)} file(s).")
+                  return 0
+              finally:
+                  if ASSETS_DIR.exists():
+                      shutil.rmtree(ASSETS_DIR, ignore_errors=True)
+                  if NOTES_FILE.exists():
+                      NOTES_FILE.unlink(missing_ok=True)
+
+
+          sys.exit(main())
           PY
