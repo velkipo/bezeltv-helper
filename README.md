@@ -4,7 +4,7 @@
 
 # BezelTV Helper
 
-[English](README.md) · [Español](README.es.md)
+[English](README.md) · [Español](README.es-ES.md)
 
 Companion accessibility bridge for [**BezelTV**](https://bezeltv.app/), built **100% from scratch** in Kotlin + Jetpack Compose for TV + Material 3 Expressive UI under **GNU GPLv3** (`minSdk = 24`, `targetSdk = 35`).
 
@@ -63,7 +63,7 @@ Companion accessibility bridge for [**BezelTV**](https://bezeltv.app/), built **
 - Zero `android.permission.INTERNET` permission — 100% offline ([Privacy details](https://bezeltv.app/privacy)).
 - Zero telemetry, analytics, ads, or proprietary SDKs (F-Droid & Reproducible Builds ready).
 - **Distribution & Update Channels** *(outside Google Play and Amazon Appstore)*:
-  - [Official Helper Page](https://bezeltv.app/helper) · [GitHub Releases](https://github.com/velkipo/bezeltv-helper/releases) · **IzzyOnDroid** *(preserves the official signature)* · **F-Droid**.
+  - [Official Helper Page](https://bezeltv.app/helper) · [GitHub Releases](https://github.com/velkipo/bezeltv-helper/releases) · **F-Droid**.
 - **Official Release Signing Certificate (`SHA-256`):**
   ```text
   A4:63:45:20:C5:78:01:72:E1:2C:2F:7E:F4:34:2C:54:45:1D:C1:F3:9E:9B:04:DC:19:65:37:E1:D2:9E:8B:AE
@@ -101,7 +101,7 @@ settings put secure enabled_accessibility_services dev.velkipo.bezeltv.helper/.s
 A standard unprivileged terminal app cannot grant `WRITE_SECURE_SETTINGS` by itself; you need **ADB debugging** enabled together with a free, open-source local ADB client (zero ads or trackers):
 
 - **Ethical FOSS recommendations:**
-  - **[aShell](https://github.com/sunilpaulmathew/ashell)** (*GNU GPLv3*, available on F-Droid / IzzyOnDroid / GitHub) paired with **[Shizuku](https://github.com/RikkaApps/Shizuku)** (*Apache-2.0*), **[LADB](https://github.com/tytydraco/LADB)** (*GNU GPLv3* open-source on GitHub), or **[Termux](https://github.com/termux/termux-app)** (*GNU GPLv3* on F-Droid / GitHub) + `android-tools`.
+  - **[aShell](https://github.com/sunilpaulmathew/ashell)** (*GNU GPLv3*, available on F-Droid / GitHub) paired with **[Shizuku](https://github.com/RikkaApps/Shizuku)** (*Apache-2.0*), **[LADB](https://github.com/tytydraco/LADB)** (*GNU GPLv3* open-source on GitHub), or **[Termux](https://github.com/termux/termux-app)** (*GNU GPLv3* on F-Droid / GitHub) + `android-tools`.
 
 **Steps on Android TV 11+ / Google TV (aShell + Shizuku or LADB):**
 1. Open **System Settings → System → About** and click **Android TV OS build** **7 times** to unlock **Developer options**.
@@ -159,6 +159,13 @@ A standard unprivileged terminal app cannot grant `WRITE_SECURE_SETTINGS` by its
 
 ---
 
+## Open Android & Voluntary EU Standards
+
+- **Keep Android Open:** We support [Keep Android Open](https://keepandroidopen.org/) — users should keep the freedom to install open-source software directly on devices they own without mandatory developer gatekeeping.
+- **European standards (voluntary FOSS alignment):** Even where exempt as non-commercial free and open-source software, `velkipo_` voluntarily aligns BezelTV Helper with **EU Cyber Resilience Act (CRA)** security practices, **UNE-EN 301 549 / EAA** accessibility standards, and open distribution principles (**DMA** + **F-Droid** Reproducible Builds).
+
+---
+
 ## Links
 
-- [BezelTV Website](https://bezeltv.app/) · [Helper Page](https://bezeltv.app/helper) · [Gallery](https://bezeltv.app/gallery) · [Privacy](https://bezeltv.app/privacy) · [Report](https://bezeltv.app/report) · [License](https://bezeltv.app/license)
+- [BezelTV Website](https://bezeltv.app/) · [Helper Page](https://bezeltv.app/helper) · [Gallery](https://bezeltv.app/gallery) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md) · [Report](https://bezeltv.app/report) · [License](https://bezeltv.app/license)

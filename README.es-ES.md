@@ -4,7 +4,7 @@
 
 # BezelTV Helper
 
-[English](README.md) · [Español](README.es.md)
+[English](README.md) · [Español](README.es-ES.md)
 
 Puente de accesibilidad compañero para [**BezelTV**](https://bezeltv.app/), desarrollado **100 % desde cero** en Kotlin + Jetpack Compose para TV + Material 3 Expressive UI bajo licencia **GNU GPLv3** (`minSdk = 24`, `targetSdk = 35`).
 
@@ -63,7 +63,7 @@ Puente de accesibilidad compañero para [**BezelTV**](https://bezeltv.app/), des
 - Cero permiso `android.permission.INTERNET` — funcionamiento 100 % offline ([Política de privacidad](https://bezeltv.app/privacy)).
 - Cero telemetría, analíticas, publicidad o SDKs propietarios (preparado para F-Droid y *Reproducible Builds*).
 - **Canales de descarga y actualización** *(fuera de Google Play y Amazon Appstore)*:
-  - [Página oficial del Helper](https://bezeltv.app/helper) · [GitHub Releases](https://github.com/velkipo/bezeltv-helper/releases) · **IzzyOnDroid** *(conserva la firma oficial)* · **F-Droid**.
+  - [Página oficial del Helper](https://bezeltv.app/helper) · [GitHub Releases](https://github.com/velkipo/bezeltv-helper/releases) · **F-Droid**.
 - **Huella `SHA-256` del certificado oficial de firma:**
   ```text
   A4:63:45:20:C5:78:01:72:E1:2C:2F:7E:F4:34:2C:54:45:1D:C1:F3:9E:9B:04:DC:19:65:37:E1:D2:9E:8B:AE
@@ -101,7 +101,7 @@ settings put secure enabled_accessibility_services dev.velkipo.bezeltv.helper/.s
 Una app de terminal normal sin permisos elevados no puede conceder permisos por sí sola; hace falta activar la **depuración ADB** y usar un cliente ADB local de software libre (sin anuncios ni rastreadores):
 
 - **Recomendación ética (100 % FOSS):**
-  - **[aShell](https://github.com/sunilpaulmathew/ashell)** (*GNU GPLv3*, disponible en F-Droid / IzzyOnDroid / GitHub) junto con **[Shizuku](https://github.com/RikkaApps/Shizuku)** (*Apache-2.0*), o **[LADB](https://github.com/tytydraco/LADB)** (*GNU GPLv3*, código abierto en GitHub), o **[Termux](https://github.com/termux/termux-app)** (*GNU GPLv3*, en F-Droid / GitHub) + paquete `android-tools`.
+  - **[aShell](https://github.com/sunilpaulmathew/ashell)** (*GNU GPLv3*, disponible en F-Droid / GitHub) junto con **[Shizuku](https://github.com/RikkaApps/Shizuku)** (*Apache-2.0*), o **[LADB](https://github.com/tytydraco/LADB)** (*GNU GPLv3*, código abierto en GitHub), o **[Termux](https://github.com/termux/termux-app)** (*GNU GPLv3*, en F-Droid / GitHub) + paquete `android-tools`.
 
 **Pasos en Android TV 11+ / Google TV (con aShell + Shizuku o LADB):**
 1. Ve a **Ajustes del sistema → Sistema → Información** y pulsa **7 veces** sobre *Compilación de SO de Android TV* para activar las **Opciones para desarrolladores**.
@@ -159,6 +159,17 @@ Una app de terminal normal sin permisos elevados no puede conceder permisos por 
 
 ---
 
+## Android abierto y estándares europeos voluntarios
+
+- **Keep Android Open:** Apoyamos [Keep Android Open](https://keepandroidopen.org/) — las personas deben conservar la libertad de instalar software de código abierto directamente en los dispositivos que poseen sin restricciones obligatorias.
+- **Estándares europeos (alineación voluntaria FOSS):** Aunque como software libre no comercial esté exento, `velkipo_` alinea voluntariamente BezelTV Helper con las prácticas de seguridad del **EU Cyber Resilience Act (CRA)**, accesibilidad **UNE-EN 301 549 / EAA** y distribución abierta (**DMA** + **F-Droid** *Reproducible Builds*).
+
+---
+
 ## Enlaces
 
-- [Web de BezelTV](https://bezeltv.app/) · [Página del Helper](https://bezeltv.app/helper) · [Galería](https://bezeltv.app/gallery) · [Privacidad](https://bezeltv.app/privacy) · [Reportes](https://bezeltv.app/report) · [Licencia](https://bezeltv.app/license)
+- [Web de BezelTV](https://bezeltv.app/) · [Página del Helper](https://bezeltv.app/helper) · [Galería](https://bezeltv.app/gallery) · [Privacidad](PRIVACY.md) · [Changelog](CHANGELOG.md) · [Reportes](https://bezeltv.app/report) · [Licencia](https://bezeltv.app/license)
+
+---
+
+*En caso de discrepancia entre traducciones, prevalece la versión en inglés (`README.md`).*
