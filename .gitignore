@@ -1,30 +1,13 @@
-# Documentación y memoria privada local (nunca versionadas en Git)
-GEMINI.md
-GEMINI.local.md
-docs/PROJECT_GUIDE.md
-docs/ROADMAP.md
-
-# Herramientas y configuraciones locales de IA (Antigravity, Claude, Codex, Cursor, Windsurf, etc.)
-.gemini/
-CLAUDE.md
-CLAUDE.local.md
-.claude/
+# Local documentation & planning files
 AGENTS.md
-AGENTS.override.md
-.codex/
-.cursor/
-.cursorrules
-.cursorindexingignore
-.windsurf/
-.windsurfrules
-.aider*
-.roo/
-.roomodes
-.continue/
-.clinerules
+PROJECT_GUIDE.md
+ROADMAP.md
+HISTORY.md
+*.local.md
 
-# Sistemas operativos (macOS, Windows y Linux)
+# Operating systems (macOS, Windows, Linux)
 .DS_Store
+**/.DS_Store
 ._*
 .AppleDouble
 .LSOverride
@@ -43,9 +26,24 @@ $RECYCLE.BIN/
 .Trash-*
 .nfs*
 
-# Secretos, firmas y configuración local
+# Editors & IDEs
+.vscode/
+.idea/
+*.iml
+*.iws
+*.ipr
+.navigation/
+.externalNativeBuild/
+.cxx/
+*.swp
+*.swo
+*.sublime-workspace
+*.sublime-project
+
+# Environment, secrets & local certificates
 .env
 .env.*
+*.local
 local.properties
 keystore.properties
 *.properties.local
@@ -55,6 +53,7 @@ secrets/
 *-credentials.json
 *.jks
 *.keystore
+*.pepk
 *.p12
 *.pfx
 *.pem
@@ -64,35 +63,29 @@ secrets/
 *.cer
 *.der
 
-# Gradle / Android Studio / IntelliJ / VS Code / Editores
+# Gradle, Android build & JVM caches
 .gradle/
 .kotlin/
 build/
 **/build/
 out/
-.idea/
-*.iml
-*.iws
-*.ipr
-.navigation/
-.vscode/
-*.swp
-*.swo
-*.sublime-workspace
-*.sublime-project
-.cxx/
 captures/
-*.apk
-*.aab
-*.ap_
-*.dex
-*.class
-*.hprof
-hs_err_pid*.log
-replay_pid*.log
 proguard/
 lint-results*.html
 lint-results*.xml
+*.apk
+*.ap_
+*.aab
+*.aar
+*.dex
+*.class
+*.hprof
+hs_err_pid*
+replay_pid*
+__pycache__/
+*.py[cod]
+
+# Logs, backups & temporary files
 logs/
 *.log
 *.bak
