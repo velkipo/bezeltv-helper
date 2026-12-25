@@ -63,6 +63,7 @@ jobs:
           VT_API_BASE = "https://www.virustotal.com/api/v3"
           ASSETS_DIR = Path("/tmp/vt-assets")
           NOTES_FILE = Path("/tmp/vt-notes.md")
+          META_FILE = Path("/tmp/release-meta.json")
           SEVERITY_RANK = {"TIP": 0, "WARNING": 1, "CAUTION": 2}
           TRANSIENT_HTTP_CODES = {429, 500, 502, 503, 504}
 
@@ -343,6 +344,37 @@ jobs:
               return "\n".join(lines)
 
 
+          def format_iso_utc(ts: int) -> str:
+              return datetime.fromtimestamp(int(ts), tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+          def build_release_meta(repo: str, tag: str, release_data: dict, results: list[dict]) -> dict:
+              overall_severity = max(results, key=lambda r: SEVERITY_RANK[r["severity"]])["severity"]
+              latest_ts = max(int(r["scan_ts"]) for r in results)
+              return {
+                  "schema": 1,
+                  "repo": repo,
+                  "tag": tag,
+                  "version": tag.removeprefix("v"),
+                  "prerelease": bool(release_data.get("prerelease", False)),
+                  "published_at": release_data.get("published_at"),
+                  "scanned_at": format_iso_utc(latest_ts),
+                  "overall_severity": overall_severity,
+                  "files": [
+                      {
+                          "name": r["name"],
+                          "sha256": r["sha256"],
+                          "count": r["count"],
+                          "total": r["total"],
+                          "severity": r["severity"],
+                          "scan_at": format_iso_utc(r["scan_ts"]),
+                          "vt_url": f"https://www.virustotal.com/gui/file/{r['sha256']}/detection",
+                      }
+                      for r in results
+                  ],
+              }
+
+
           def parse_patterns(raw: str) -> list[str]:
               return [p.strip() for p in re.split(r"[\s,]+", raw.strip()) if p.strip()]
 
@@ -444,17 +476,38 @@ jobs:
                       str(NOTES_FILE),
                   ])
 
+                  release_meta = build_release_meta(repo, tag, release_data, results)
+                  META_FILE.write_text(
+                      json.dumps(release_meta, indent=2, ensure_ascii=False) + "\n",
+                      encoding="utf-8",
+                  )
+                  run_cmd([
+                      "gh",
+                      "release",
+                      "upload",
+                      tag,
+                      str(META_FILE),
+                      "--repo",
+                      repo,
+                      "--clobber",
+                  ])
+
                   summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
                   if summary_path:
                       Path(summary_path).write_text(f"{vt_block}\n", encoding="utf-8")
 
-                  print(f"Updated release {tag} notes with VirusTotal analysis for {len(results)} file(s).")
+                  print(
+                      f"Updated release {tag} notes and uploaded {META_FILE.name} "
+                      f"with VirusTotal analysis for {len(results)} file(s)."
+                  )
                   return 0
               finally:
                   if ASSETS_DIR.exists():
                       shutil.rmtree(ASSETS_DIR, ignore_errors=True)
                   if NOTES_FILE.exists():
                       NOTES_FILE.unlink(missing_ok=True)
+                  if META_FILE.exists():
+                      META_FILE.unlink(missing_ok=True)
 
 
           sys.exit(main())
