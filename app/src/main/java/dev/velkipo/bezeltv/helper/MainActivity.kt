@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import dev.velkipo.bezeltv.helper.data.locale.HelperLocaleManager
+import dev.velkipo.bezeltv.helper.data.logging.ErrorCodes
 import dev.velkipo.bezeltv.helper.data.logging.HelperDebugLogger
 import dev.velkipo.bezeltv.helper.data.settings.HelperCompanionUpdatePolicy
 import dev.velkipo.bezeltv.helper.data.settings.HelperConfig
@@ -158,11 +159,24 @@ class MainActivity : ComponentActivity() {
             ) { uri: Uri? ->
                 if (uri == null) return@rememberLauncherForActivityResult
                 val ok = HelperDebugLogger.writeToUri(applicationContext, uri)
+                if (!ok) {
+                    HelperDebugLogger.log(
+                        applicationContext,
+                        "Log",
+                        "code=${ErrorCodes.LOG_EXPORT_FAILED} writeToUri failed"
+                    )
+                }
+                val toastMessage = if (ok) {
+                    localizedContext.getString(R.string.settings_developer_saved_ok)
+                } else {
+                    ErrorCodes.formatWithCode(
+                        localizedContext.getString(R.string.settings_developer_saved_err),
+                        ErrorCodes.LOG_EXPORT_FAILED
+                    )
+                }
                 Toast.makeText(
                     localizedContext,
-                    localizedContext.getString(
-                        if (ok) R.string.settings_developer_saved_ok else R.string.settings_developer_saved_err
-                    ),
+                    toastMessage,
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -170,6 +184,16 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.LaunchedEffect(serviceRunning) {
                 serviceSettingEnabled = HelperSystemActions.isAccessibilityServiceEnabled(this@MainActivity)
                 writeSecureGranted = HelperSystemActions.hasWriteSecureSettings(this@MainActivity)
+            }
+
+            androidx.compose.runtime.LaunchedEffect(bezelTvStatus) {
+                if (bezelTvStatus == dev.velkipo.bezeltv.helper.security.TrustedAppStatus.SIGNATURE_MISMATCH) {
+                    HelperDebugLogger.log(
+                        applicationContext,
+                        "Security",
+                        "code=${ErrorCodes.BEZELTV_SIGNATURE_MISMATCH} BezelTV signature mismatch detected"
+                    )
+                }
             }
 
             androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -227,11 +251,19 @@ class MainActivity : ComponentActivity() {
                         },
                         onOpenWebsite = { url ->
                             if (!HelperSystemActions.openWebUrl(this, url)) {
+                                HelperDebugLogger.log(
+                                    applicationContext,
+                                    "System",
+                                    "code=${ErrorCodes.SYSTEM_OPEN_FAILED} Failed to open website URL"
+                                )
                                 Toast.makeText(
                                     localizedContext,
-                                    localizedContext.getString(
-                                        R.string.error_cannot_open,
-                                        localizedContext.getString(R.string.settings_website_label)
+                                    ErrorCodes.formatWithCode(
+                                        localizedContext.getString(
+                                            R.string.error_cannot_open,
+                                            localizedContext.getString(R.string.settings_website_label)
+                                        ),
+                                        ErrorCodes.SYSTEM_OPEN_FAILED
                                     ),
                                     Toast.LENGTH_SHORT
                                 ).show()
@@ -250,13 +282,19 @@ class MainActivity : ComponentActivity() {
                             HelperServiceState.cancelCapture()
                         },
                         onRepairAdbNow = {
-                            val ok = AdbSelfRepairManager.repairAccessibilityService(this)
+                            val ok = AdbSelfRepairManager.repairAccessibilityService(this, logMissingPermission = true)
                             serviceSettingEnabled = HelperSystemActions.isAccessibilityServiceEnabled(this)
+                            val toastMessage = if (ok) {
+                                localizedContext.getString(R.string.adb_repair_success)
+                            } else {
+                                ErrorCodes.formatWithCode(
+                                    localizedContext.getString(R.string.adb_repair_failed),
+                                    ErrorCodes.ADB_REPAIR_FAILED
+                                )
+                            }
                             Toast.makeText(
                                 localizedContext,
-                                localizedContext.getString(
-                                    if (ok) R.string.adb_repair_success else R.string.adb_repair_failed
-                                ),
+                                toastMessage,
                                 Toast.LENGTH_SHORT
                             ).show()
                         },
@@ -301,12 +339,22 @@ class MainActivity : ComponentActivity() {
                                     )
                                 } catch (_: ActivityNotFoundException) {
                                     val exportedPath = HelperDebugLogger.exportToExternalFile(applicationContext)
+                                    if (exportedPath == null) {
+                                        HelperDebugLogger.log(
+                                            applicationContext,
+                                            "Log",
+                                            "code=${ErrorCodes.LOG_EXPORT_FAILED} exportToExternalFile failed"
+                                        )
+                                    }
                                     Toast.makeText(
                                         localizedContext,
                                         if (exportedPath != null) {
                                             localizedContext.getString(R.string.settings_developer_saved_path, exportedPath)
                                         } else {
-                                            localizedContext.getString(R.string.settings_developer_saved_err)
+                                            ErrorCodes.formatWithCode(
+                                                localizedContext.getString(R.string.settings_developer_saved_err),
+                                                ErrorCodes.LOG_EXPORT_FAILED
+                                            )
                                         },
                                         Toast.LENGTH_LONG
                                     ).show()
@@ -339,12 +387,21 @@ class MainActivity : ComponentActivity() {
                                             localizedContext.getString(R.string.settings_developer_share_chooser)
                                         )
                                     )
-                                } catch (_: Exception) {
+                                } catch (err: Exception) {
+                                    HelperDebugLogger.log(
+                                        applicationContext,
+                                        "Log",
+                                        "code=${ErrorCodes.LOG_EXPORT_FAILED} Failed to launch share chooser",
+                                        err
+                                    )
                                     Toast.makeText(
                                         localizedContext,
-                                        localizedContext.getString(
-                                            R.string.error_cannot_open,
-                                            localizedContext.getString(R.string.settings_developer_share_btn)
+                                        ErrorCodes.formatWithCode(
+                                            localizedContext.getString(
+                                                R.string.error_cannot_open,
+                                                localizedContext.getString(R.string.settings_developer_share_btn)
+                                            ),
+                                            ErrorCodes.LOG_EXPORT_FAILED
                                         ),
                                         Toast.LENGTH_SHORT
                                     ).show()

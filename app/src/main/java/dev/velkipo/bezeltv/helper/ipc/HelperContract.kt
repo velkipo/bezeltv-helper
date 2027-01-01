@@ -11,6 +11,7 @@ object HelperContract {
 
     const val HELPER_PACKAGE = "dev.velkipo.bezeltv.helper"
     const val HELPER_DEBUG_PACKAGE = "dev.velkipo.bezeltv.helper.debug"
+    const val HELPER_SCREENSHOTS_PACKAGE = "dev.velkipo.bezeltv.helper.screenshots"
 
     const val AUTHORITY_SUFFIX = ".ipc"
 

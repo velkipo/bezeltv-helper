@@ -9,6 +9,7 @@ import android.media.tv.TvInputManager
 import android.os.Build
 import android.provider.Settings
 import dev.velkipo.bezeltv.helper.R
+import dev.velkipo.bezeltv.helper.data.logging.ErrorCodes
 import dev.velkipo.bezeltv.helper.data.logging.HelperDebugLogger
 
 /**
@@ -58,8 +59,20 @@ object AdbSelfRepairManager {
         }
     }
 
-    fun repairAccessibilityService(context: Context): Boolean {
-        if (!HelperSystemActions.hasWriteSecureSettings(context)) return false
+    fun repairAccessibilityService(
+        context: Context,
+        logMissingPermission: Boolean = false
+    ): Boolean {
+        if (!HelperSystemActions.hasWriteSecureSettings(context)) {
+            if (logMissingPermission) {
+                HelperDebugLogger.log(
+                    context,
+                    "ADB",
+                    "code=${ErrorCodes.ADB_REPAIR_FAILED} repairAccessibilityService missing WRITE_SECURE_SETTINGS"
+                )
+            }
+            return false
+        }
         val component = HelperSystemActions.serviceComponentName(context)
         val full = component.flattenToString()
         val short = component.flattenToShortString()
@@ -89,7 +102,7 @@ object AdbSelfRepairManager {
             HelperDebugLogger.log(context, "ADB", "repairAccessibilityService -> true (merged=${merged != current})")
             true
         }.getOrElse { err ->
-            HelperDebugLogger.log(context, "ADB", "repairAccessibilityService failed", err)
+            HelperDebugLogger.log(context, "ADB", "code=${ErrorCodes.ADB_REPAIR_FAILED} repairAccessibilityService failed", err)
             false
         }
     }

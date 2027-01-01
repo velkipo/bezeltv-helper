@@ -24,6 +24,7 @@
     <queries>
         <package android:name="dev.velkipo.bezeltv" />
         <package android:name="dev.velkipo.bezeltv.debug" />
+        <package android:name="dev.velkipo.bezeltv.screenshots" />
 
         <intent>
             <action android:name="android.intent.action.MAIN" />

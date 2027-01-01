@@ -13,8 +13,10 @@ object HelperLogAnonymizer {
     private val PRESERVED_EXACT_PACKAGES = setOf(
         "dev.velkipo.bezeltv",
         "dev.velkipo.bezeltv.debug",
+        "dev.velkipo.bezeltv.screenshots",
         "dev.velkipo.bezeltv.helper",
         "dev.velkipo.bezeltv.helper.debug",
+        "dev.velkipo.bezeltv.helper.screenshots",
         "android",
         "com.android.systemui"
     )

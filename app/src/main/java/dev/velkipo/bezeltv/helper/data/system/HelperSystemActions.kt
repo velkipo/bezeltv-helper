@@ -19,6 +19,7 @@ import android.provider.Settings
 import android.widget.Toast
 import dev.velkipo.bezeltv.helper.MainActivity
 import dev.velkipo.bezeltv.helper.R
+import dev.velkipo.bezeltv.helper.data.logging.ErrorCodes
 import dev.velkipo.bezeltv.helper.data.logging.HelperDebugLogger
 import dev.velkipo.bezeltv.helper.data.settings.HelperActionType
 import dev.velkipo.bezeltv.helper.security.TrustedAppStatus
@@ -121,9 +122,13 @@ object HelperSystemActions {
 
         val fallback = Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (!tryStartActivity(context, fallback)) {
+            HelperDebugLogger.log(context, "System", "code=${ErrorCodes.SYSTEM_OPEN_FAILED} Failed to open Accessibility settings")
             Toast.makeText(
                 context,
-                context.getString(R.string.error_cannot_open, context.getString(R.string.section_service_title)),
+                ErrorCodes.formatWithCode(
+                    context.getString(R.string.error_cannot_open, context.getString(R.string.section_service_title)),
+                    ErrorCodes.SYSTEM_OPEN_FAILED
+                ),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -136,9 +141,13 @@ object HelperSystemActions {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         if (!tryStartActivity(context, intent)) {
+            HelperDebugLogger.log(context, "System", "code=${ErrorCodes.SYSTEM_OPEN_FAILED} Failed to open BezelTV app info")
             Toast.makeText(
                 context,
-                context.getString(R.string.error_cannot_open, context.getString(R.string.parent_app_name)),
+                ErrorCodes.formatWithCode(
+                    context.getString(R.string.error_cannot_open, context.getString(R.string.parent_app_name)),
+                    ErrorCodes.SYSTEM_OPEN_FAILED
+                ),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -201,10 +210,15 @@ object HelperSystemActions {
     ): Boolean {
         val trustStatus = TrustedAppVerifier.checkBezelTvStatus(context)
         if (trustStatus != TrustedAppStatus.VERIFIED) {
+            val codePrefix = if (trustStatus == TrustedAppStatus.SIGNATURE_MISMATCH) {
+                "code=${ErrorCodes.BEZELTV_SIGNATURE_MISMATCH} "
+            } else {
+                ""
+            }
             HelperDebugLogger.log(
                 context,
                 "Launch",
-                "launchBezelTv blocked trust=$trustStatus action=$customAction"
+                "${codePrefix}launchBezelTv blocked trust=$trustStatus action=$customAction"
             )
             return false
         }
