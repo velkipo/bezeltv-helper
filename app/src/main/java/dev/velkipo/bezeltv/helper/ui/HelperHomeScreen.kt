@@ -66,6 +66,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
+import dev.velkipo.bezeltv.helper.data.logging.ErrorCodes
 import dev.velkipo.bezeltv.helper.data.logging.HelperDebugLogger
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -930,7 +931,10 @@ private fun OverviewPane(
                     )
                 }
                 Text(
-                    text = stringResource(R.string.warning_mismatch_body),
+                    text = ErrorCodes.formatWithCode(
+                        stringResource(R.string.warning_mismatch_body),
+                        ErrorCodes.BEZELTV_SIGNATURE_MISMATCH
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = HelperColors.UiTextPrimary
                 )
@@ -946,6 +950,15 @@ private fun OverviewPane(
                     text = stringResource(
                         R.string.warning_expected_sha,
                         "94:46:5B:7D:90:CA:E1:D4:5B:BB:FF:F8:59:0C:56:E6:BF:BE:73:5E:87:CB:EA:EA:A8:A5:5C:6C:6F:21:B0:8C"
+                    ),
+                    fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = HelperColors.UiTextSecondary
+                )
+                Text(
+                    text = stringResource(
+                        R.string.warning_expected_sha_amazon,
+                        "D9:BF:C3:F3:62:8C:1B:6C:25:BE:26:B6:C4:ED:CD:4D:3E:35:05:60:F3:AF:4A:FD:D6:68:6D:0A:A6:F5:34:08"
                     ),
                     fontFamily = FontFamily.Monospace,
                     style = MaterialTheme.typography.labelMedium,

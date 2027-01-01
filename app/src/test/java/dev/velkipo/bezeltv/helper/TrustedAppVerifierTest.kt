@@ -52,4 +52,13 @@ class TrustedAppVerifierTest {
         assertTrue(TrustedAppVerifier.isAnyDigestTrusted(listOf(secondaryStoreDigest.lowercase()), allowlist))
         assertFalse(TrustedAppVerifier.isAnyDigestTrusted(listOf("DEADBEEF"), allowlist))
     }
+
+    @Test
+    fun defaultAllowlistTrustsOfficialAndAmazonAppstoreDigests() {
+        val amazonColonFormatted =
+            "D9:BF:C3:F3:62:8C:1B:6C:25:BE:26:B6:C4:ED:CD:4D:3E:35:05:60:F3:AF:4A:FD:D6:68:6D:0A:A6:F5:34:08"
+        assertTrue(TrustedAppVerifier.isDigestTrusted(TrustedAppVerifier.BEZELTV_RELEASE_SHA256))
+        assertTrue(TrustedAppVerifier.isDigestTrusted(amazonColonFormatted.lowercase()))
+        assertFalse(TrustedAppVerifier.isDigestTrusted(TrustedAppVerifier.HELPER_RELEASE_SHA256))
+    }
 }

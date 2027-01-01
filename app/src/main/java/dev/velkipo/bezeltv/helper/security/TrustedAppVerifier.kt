@@ -24,10 +24,15 @@ object TrustedAppVerifier {
 
     const val BEZELTV_PACKAGE = "dev.velkipo.bezeltv"
     const val BEZELTV_DEBUG_PACKAGE = "dev.velkipo.bezeltv.debug"
+    const val BEZELTV_SCREENSHOTS_PACKAGE = "dev.velkipo.bezeltv.screenshots"
 
     /** Public SHA-256 certificate digest of official BezelTV release builds. */
     const val BEZELTV_RELEASE_SHA256 =
         "94465B7D90CAE1D45BBBFFF8590C56E6BFBE735E87CBEAEAA8A55C6C6F21B08C"
+
+    /** Public SHA-256 certificate digest of BezelTV builds re-signed by Amazon Appstore. */
+    const val BEZELTV_AMAZON_APPSTORE_SHA256 =
+        "D9BFC3F3628C1B6C25BE26B6C4EDCD4D3E350560F3AF4AFDD6686D0AA6F53408"
 
     /** Public SHA-256 certificate digest of official BezelTV Helper release builds. */
     const val HELPER_RELEASE_SHA256 =
@@ -35,7 +40,8 @@ object TrustedAppVerifier {
 
     /** Allowlist of official BezelTV release SHA-256 certificates (add future store certs here). */
     val TRUSTED_BEZELTV_RELEASE_SHA256: Set<String> = setOf(
-        BEZELTV_RELEASE_SHA256
+        BEZELTV_RELEASE_SHA256,
+        BEZELTV_AMAZON_APPSTORE_SHA256
     )
 
     fun normalizeDigest(hex: String): String =
@@ -66,20 +72,22 @@ object TrustedAppVerifier {
     ): Boolean = actualDigests.any { isDigestTrusted(it, allowedDigests) }
 
     fun resolveTargetPackage(context: Context): String {
-        if (BuildConfig.DEBUG && isPackageInstalled(context, BEZELTV_DEBUG_PACKAGE)) {
-            return BEZELTV_DEBUG_PACKAGE
+        return when (BuildConfig.BUILD_TYPE) {
+            "screenshots" -> BEZELTV_SCREENSHOTS_PACKAGE
+            "debug" -> if (isPackageInstalled(context, BEZELTV_DEBUG_PACKAGE)) {
+                BEZELTV_DEBUG_PACKAGE
+            } else {
+                BEZELTV_PACKAGE
+            }
+            else -> BEZELTV_PACKAGE
         }
-        return BEZELTV_PACKAGE
     }
 
     fun checkBezelTvStatus(context: Context): TrustedAppStatus {
         val pkg = resolveTargetPackage(context)
         val info = getPackageSigningInfo(context, pkg) ?: return TrustedAppStatus.NOT_INSTALLED
         val digests = extractSha256Digests(info)
-        if (BuildConfig.DEBUG && pkg == BEZELTV_DEBUG_PACKAGE) {
-            return if (digests.isNotEmpty()) TrustedAppStatus.VERIFIED else TrustedAppStatus.SIGNATURE_MISMATCH
-        }
-        return if (isAnyDigestTrusted(digests)) {
+        return if (isTrustedDigestsForPackage(pkg, digests)) {
             TrustedAppStatus.VERIFIED
         } else {
             TrustedAppStatus.SIGNATURE_MISMATCH
@@ -90,20 +98,26 @@ object TrustedAppVerifier {
         if (callingPackage.isNullOrBlank()) return false
         if (callingPackage == context.packageName) return true
 
-        val expectedPackage = if (BuildConfig.DEBUG && callingPackage == BEZELTV_DEBUG_PACKAGE) {
-            BEZELTV_DEBUG_PACKAGE
-        } else if (callingPackage == BEZELTV_PACKAGE) {
-            BEZELTV_PACKAGE
-        } else {
-            return false
+        val allowed = when (BuildConfig.BUILD_TYPE) {
+            "screenshots" -> callingPackage == BEZELTV_SCREENSHOTS_PACKAGE
+            "debug" -> callingPackage == BEZELTV_DEBUG_PACKAGE || callingPackage == BEZELTV_PACKAGE
+            else -> callingPackage == BEZELTV_PACKAGE
         }
+        if (!allowed) return false
 
-        val info = getPackageSigningInfo(context, expectedPackage) ?: return false
-        val digests = extractSha256Digests(info)
-        if (BuildConfig.DEBUG && expectedPackage == BEZELTV_DEBUG_PACKAGE) {
-            return digests.isNotEmpty()
+        val info = getPackageSigningInfo(context, callingPackage) ?: return false
+        return isTrustedDigestsForPackage(callingPackage, extractSha256Digests(info))
+    }
+
+    private fun isTrustedDigestsForPackage(packageName: String, digests: List<String>): Boolean {
+        val allowDevSignature =
+            (BuildConfig.BUILD_TYPE == "screenshots" && packageName == BEZELTV_SCREENSHOTS_PACKAGE) ||
+                (BuildConfig.BUILD_TYPE == "debug" && packageName == BEZELTV_DEBUG_PACKAGE)
+        return if (allowDevSignature) {
+            digests.isNotEmpty()
+        } else {
+            isAnyDigestTrusted(digests)
         }
-        return isAnyDigestTrusted(digests)
     }
 
     private fun isPackageInstalled(context: Context, packageName: String): Boolean {

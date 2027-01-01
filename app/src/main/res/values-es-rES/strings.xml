@@ -17,6 +17,7 @@
     <string name="warning_mismatch_body">La aplicación BezelTV instalada no coincide con el certificado oficial de velkipo_. Por tu seguridad, la configuración del mando y la integración con el launcher quedan bloqueadas.</string>
     <string name="warning_official_source">Descarga oficial: %1$s</string>
     <string name="warning_expected_sha">Huella SHA-256 oficial: %1$s</string>
+    <string name="warning_expected_sha_amazon">Huella SHA-256 de Amazon Appstore: %1$s</string>
     <string name="action_open_bezeltv_info">Abrir información de BezelTV</string>
     <string name="info_missing_title">BezelTV no está instalado</string>
     <string name="info_missing_body">Descarga el launcher oficial BezelTV desde %1$s para integrarlo con BezelTV Helper.</string>
@@ -27,7 +28,7 @@
     <string name="action_how_to_update">Cómo actualizar</string>
     <string name="update_drawer_title">Actualizar BezelTV Helper</string>
     <string name="update_drawer_subtitle">Instalada %1$s → Disponible %2$s</string>
-    <string name="update_drawer_channels">Descarga desde la web oficial, GitHub Releases, F-Droid o IzzyOnDroid. Tus reglas y ajustes se conservan al actualizar.</string>
+    <string name="update_drawer_channels">Descarga desde la web oficial, GitHub Releases o F-Droid. Tus reglas y ajustes se conservan al actualizar.</string>
     <string name="status_adb_granted">Autorreparación ADB lista</string>
     <string name="status_adb_not_granted">Autorreparación ADB</string>
     <string name="status_fire_os_detected">Fire OS</string>
