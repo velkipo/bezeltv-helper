@@ -32,6 +32,22 @@ val hasReleaseSigning =
             !keystoreProperties[key].isNullOrBlank()
         }
 
+val baseVersionCode = 10001
+val baseVersionName = "1.0.1"
+val screenshotsVersionName =
+    (project.findProperty("screenshotsVersionName") as String?)?.trim()?.takeIf { it.isNotEmpty() }
+val screenshotsVersionCode =
+    (project.findProperty("screenshotsVersionCode") as String?)?.trim()?.toIntOrNull()
+if ((screenshotsVersionName != null || screenshotsVersionCode != null) &&
+    gradle.startParameter.taskNames.any {
+        it.contains("Release", ignoreCase = true) || it.contains("Debug", ignoreCase = true)
+    }
+) {
+    throw GradleException(
+        "screenshotsVersionName/screenshotsVersionCode solo pueden usarse con tareas Screenshots."
+    )
+}
+
 android {
     namespace = "dev.velkipo.bezeltv.helper"
     compileSdk = 35
@@ -40,8 +56,8 @@ android {
         applicationId = "dev.velkipo.bezeltv.helper"
         minSdk = 24
         targetSdk = 35
-        versionCode = 10000
-        versionName = "1.0.0"
+        versionCode = screenshotsVersionCode ?: baseVersionCode
+        versionName = screenshotsVersionName ?: baseVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -66,6 +82,12 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+        }
+        create("screenshots") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".screenshots"
+            versionNameSuffix = ""
+            matchingFallbacks += listOf("debug")
         }
         release {
             isMinifyEnabled = true

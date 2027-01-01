@@ -1,0 +1,2 @@
+- Añadida compatibilidad con la huella SHA-256 oficial de BezelTV re-firmada por Amazon Appstore para enlazar con BezelTV Helper en Fire TV.
+- El aviso de firma no válida muestra ahora las dos huellas SHA-256 oficiales de BezelTV (directa/Play/F-Droid y Amazon Appstore).

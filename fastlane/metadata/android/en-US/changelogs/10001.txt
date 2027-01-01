@@ -1,0 +1,2 @@
+- Added support for the official Amazon Appstore signing certificate (SHA-256) so BezelTV installed from Amazon Appstore on Fire TV can link with BezelTV Helper.
+- The signature mismatch warning now lists both official BezelTV SHA-256 fingerprints (direct/Play/F-Droid and Amazon Appstore).

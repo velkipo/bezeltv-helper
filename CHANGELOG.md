@@ -7,11 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2027-01-01 (RC)
+
 ### Added
+- Support for the official Amazon Appstore re-signed SHA-256 certificate of BezelTV (`D9:BF:C3:F3:...`) in IPC and companion verification.
 - `PRIVACY.md`, `CHANGELOG.md`, and GitHub issue templates (`.github/ISSUE_TEMPLATE/`).
 - Keep Android Open notice and voluntary EU standards summary (`CRA`, `UNE-EN 301 549` / `EAA`, `DMA` + F-Droid) in `README.md` / `README.es-ES.md`.
 
 ### Changed
+- Display both official BezelTV SHA-256 fingerprints (direct/Play/F-Droid and Amazon Appstore) in the signature mismatch warning.
 - Standardized Spanish README filename from `README.es.md` to `README.es-ES.md` with English precedence notice.
 
 ## [1.0.0] - 2026-12-16 (RC)
