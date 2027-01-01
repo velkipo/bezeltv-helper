@@ -10,11 +10,11 @@ Companion accessibility bridge for [**BezelTV**](https://bezeltv.app/), built **
 
 - **Official Helper Page:** [bezeltv.app/helper](https://bezeltv.app/helper)
 - **BezelTV Website:** [bezeltv.app](https://bezeltv.app/)
-- **Artwork & Packs Gallery:** [bezeltv.app/gallery](https://bezeltv.app/gallery)
+- **Artwork & Packs Gallery:** [gallery.bezeltv.app](https://gallery.bezeltv.app/)
 - **Bug Reports & Suggestions:** [bezeltv.app/report](https://bezeltv.app/report)
 - **Privacy Policy:** [bezeltv.app/privacy](https://bezeltv.app/privacy)
 - **License:** [GNU GPLv3](LICENSE) · [bezeltv.app/license](https://bezeltv.app/license) (`GPL-3.0-or-later`)
-- **Studio:** [velkipo_](https://velkipo.dev/) · `hello@velkipo.dev`
+- **Studio:** [velkipo_](https://velkipo.dev/) · [Contact](https://velkipo.dev/contact)
 
 ---
 
@@ -27,10 +27,12 @@ Companion accessibility bridge for [**BezelTV**](https://bezeltv.app/), built **
 
 ## Why Is `BezelTV Helper` a Separate App?
 
-**BezelTV** is intentionally designed as a **zero-permission** launcher (`0` `<uses-permission>` entries in `AndroidManifest.xml`). Keeping accessibility and system-level hooks in this separate, optional app achieves two goals:
+**BezelTV** is intentionally designed as a **zero-permission** launcher (`0` `<uses-permission>` entries in `AndroidManifest.xml`). Keeping accessibility features in this separate, optional companion app achieves two goals:
 
 1. **Minimal Privileges & Privacy:** If you only need a clean launcher, BezelTV runs without `AccessibilityService` or `WRITE_SECURE_SETTINGS`. Only those who want physical remote button remapping or Fire OS Home redirection install Helper.
 2. **Official Store Compatibility:** App stores such as Google Play and Amazon Appstore restrict `AccessibilityService` usage and stock launcher replacement on TV. Isolating those features into **BezelTV Helper** keeps **BezelTV** fully compliant across official stores while distributing Helper cleanly through FOSS channels.
+
+> **BezelTV Helper is optional and does not replace BezelTV.** If you turn on its accessibility service, it only watches for the remote button presses or rules you configure. It does not read passwords, screen content, or personal data, and you can turn it off anytime in system Settings.
 
 ### What It Adds to BezelTV
 
@@ -63,7 +65,7 @@ Companion accessibility bridge for [**BezelTV**](https://bezeltv.app/), built **
 - Zero `android.permission.INTERNET` permission — 100% offline ([Privacy details](https://bezeltv.app/privacy)).
 - Zero telemetry, analytics, ads, or proprietary SDKs (F-Droid & Reproducible Builds ready).
 - **Distribution & Update Channels** *(outside Google Play and Amazon Appstore)*:
-  - [Official Helper Page](https://bezeltv.app/helper) · [GitHub Releases](https://github.com/velkipo/bezeltv-helper/releases) · **F-Droid**.
+  - [Official Helper Page](https://bezeltv.app/helper) · [GitHub Releases](https://github.com/velkipo/bezeltv-helper/releases) · **Downloader code:** `7133578` · **F-Droid** *(review pending)*.
 - **Official Release Signing Certificate (`SHA-256`):**
   ```text
   A4:63:45:20:C5:78:01:72:E1:2C:2F:7E:F4:34:2C:54:45:1D:C1:F3:9E:9B:04:DC:19:65:37:E1:D2:9E:8B:AE
@@ -108,7 +110,7 @@ A standard unprivileged terminal app cannot grant `WRITE_SECURE_SETTINGS` by its
 2. Open **Developer options** and turn on **Wireless debugging** (or **ADB debugging**).
 3. Inside *Wireless debugging*, choose **Pair device with pairing code** and note the port and 6-digit code to pair Shizuku or LADB.
 4. Open **aShell** (with Shizuku running) or **LADB**, and paste the commands **without `adb shell`** (or copy them from *BezelTV Helper → ADB & System → Copy without «adb shell»*).
-5. Return to **BezelTV Helper**: both **Accessibility active** and **ADB self-repair ready** will turn green.
+5. Return to **BezelTV Helper**: both **Accessibility active** and **ADB self-repair ready** will show as active.
 
 *(If you prefer **Termux** on TV / Fire TV over network ADB: run `pkg install android-tools`, connect via `adb connect <TV_IP>:5555` or `adb pair`, accept the prompt on the TV, and paste the commands **with `adb shell`**.)*
 
@@ -147,7 +149,7 @@ A standard unprivileged terminal app cannot grant `WRITE_SECURE_SETTINGS` by its
 - BezelTV Helper uses `res/values/strings.xml` (`en`) as its base language and ships with `es-ES` (`res/values-es-rES/strings.xml`) (`generateLocaleConfig = true`).
 - **Translate on Hosted Weblate:** [hosted.weblate.org/projects/bezeltv](https://hosted.weblate.org/projects/bezeltv/) ([Helper App component](https://hosted.weblate.org/projects/bezeltv/helper-app/))
 - **Translation guideline:** *When translating, please keep wording gender-neutral and inclusive without assuming the user's gender.*
-- **Feedback & Bug Reports:** Share issues, suggestions, or diagnostic logs (enable **Privacy Mode** if desired) at [bezeltv.app/report](https://bezeltv.app/report) or via GitHub Issues.
+- **Feedback & Bug Reports:** Share issues, suggestions, or diagnostic logs (with **hide personal data** enabled if desired) at [bezeltv.app/report](https://bezeltv.app/report) or via GitHub Issues.
 
 ---
 
@@ -168,4 +170,4 @@ A standard unprivileged terminal app cannot grant `WRITE_SECURE_SETTINGS` by its
 
 ## Links
 
-- [BezelTV Website](https://bezeltv.app/) · [Helper Page](https://bezeltv.app/helper) · [Gallery](https://bezeltv.app/gallery) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md) · [Report](https://bezeltv.app/report) · [License](https://bezeltv.app/license)
+- [BezelTV Website](https://bezeltv.app/) · [Helper Page](https://bezeltv.app/helper) · [Gallery](https://gallery.bezeltv.app/) · [Privacy](PRIVACY.md) · [Changelog](CHANGELOG.md) · [Report](https://bezeltv.app/report) · [License](https://bezeltv.app/license)
